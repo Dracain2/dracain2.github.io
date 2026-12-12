@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Übungsseite Dreisatz (Mathematik, Klasse 11). Alle Inhalte stehen im Block CONFIG. -->
+<title>Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#0f766e;--acc2:#0b5d57;--accSoft:#e0f4f1;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "uebungsseite-dreisatz-klasse11",
+  subject: "Mathematik · Klasse 11",
+  title: "Dreisatz",
+  intro: "Rechne dich Schritt für Schritt zum Ziel: drei Stufen, vier Missionen, Tipps, Erklärungen und Abzeichen. Bei Lückenaufgaben gibst du nur die Zahl ein (Dezimalkomma ist erlaubt). Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Dreisatz-Training",
+  roundLength: 6,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundlagen sicher üben",    xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Typische Aufgaben",         xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Knifflig – für Ehrgeizige", xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"proportional", icon:"📈", title:"Proportionaler Dreisatz", sub:"Je mehr …, desto mehr …",
+      basis:[
+        {type:"gap", q:"3 Hefte kosten 6 €. 1 Heft kostet ___ €.", a:["2"], hint:"Teile den Preis durch die Anzahl.", explain:"6 € : 3 = 2 €."},
+        {type:"gap", q:"1 kg Äpfel kostet 3 €. 4 kg kosten ___ €.", a:["12"], hint:"Mal 4.", explain:"4 · 3 € = 12 €."},
+        {type:"gap", q:"5 Brötchen kosten 2 €. 10 Brötchen kosten ___ €.", a:["4"], hint:"10 ist das Doppelte von 5.", explain:"Doppelte Menge, doppelter Preis: 2 € · 2 = 4 €."},
+        {type:"choice", q:"4 Stifte kosten 8 €. Was ist der erste Schritt im Dreisatz?", options:["Den Preis für 1 Stift berechnen (8 € : 4)","8 € mal 4 rechnen","4 € plus 8 € rechnen"], a:0, hint:"Zuerst auf die Einheit 1 schließen.", explain:"Erst auf 1 Stift schließen: 8 € : 4 = 2 €."},
+        {type:"truefalse", q:"Bei einer proportionalen Zuordnung ergibt die doppelte Menge den doppelten Preis.", a:true, hint:"Denk an Äpfel an der Waage.", explain:"Richtig – das ist das Kennzeichen „proportional“."},
+        {type:"gap", q:"6 Liter Benzin kosten 12 €. 9 Liter kosten ___ €.", a:["18"], hint:"Erst 1 Liter: 12 € : 6.", explain:"1 l = 2 €, also 9 l = 9 · 2 € = 18 €."},
+        {type:"choice", q:"Ein Auto fährt mit 20 l genau 300 km. Wie weit fährt es mit 10 l?", options:["150 km","600 km","30 km"], a:0, hint:"10 l ist die Hälfte von 20 l.", explain:"Halber Verbrauch, halbe Strecke: 150 km."}
+      ],
+      standard:[
+        {type:"gap", q:"7 Brötchen kosten 4,20 €. 12 Brötchen kosten ___ €.", a:["7,20","7,2"], hint:"Erst den Preis für 1 Brötchen.", explain:"4,20 € : 7 = 0,60 €; 12 · 0,60 € = 7,20 €."},
+        {type:"gap", q:"Ein Handwerker verdient in 8 Stunden 144 €. In 5 Stunden verdient er ___ €.", a:["90"], hint:"Stundenlohn berechnen.", explain:"144 € : 8 = 18 € pro Stunde; 5 · 18 € = 90 €."},
+        {type:"gap", q:"Eine Maschine füllt 240 Flaschen in 12 Minuten. In 20 Minuten füllt sie ___ Flaschen.", a:["400"], hint:"Wie viele Flaschen pro Minute?", explain:"240 : 12 = 20 Flaschen pro Minute; 20 · 20 = 400."},
+        {type:"choice", q:"Für 5 m Stoff zahlt man 42,50 €. Was kosten 8 m?", options:["68,00 €","66,50 €","74,00 €"], a:0, hint:"Preis pro Meter zuerst.", explain:"42,50 € : 5 = 8,50 € pro m; 8 · 8,50 € = 68,00 €."},
+        {type:"truefalse", q:"9 kg Kartoffeln kosten 13,50 €. Dann kosten 6 kg genau 8,50 €.", a:false, hint:"Preis für 1 kg berechnen.", explain:"13,50 € : 9 = 1,50 € pro kg; 6 kg kosten 9,00 €."},
+        {type:"gap", q:"Aus 15 kg Mehl backt eine Bäckerei 60 Brote. Aus 22,5 kg Mehl backt sie ___ Brote.", a:["90"], hint:"Brote pro kg Mehl.", explain:"60 : 15 = 4 Brote pro kg; 22,5 · 4 = 90 Brote."},
+        {type:"sort", q:"Bringe die Schritte des proportionalen Dreisatzes in die richtige Reihenfolge.", items:["Gegeben: 4 kg kosten 10 €; gesucht: 7 kg","Auf 1 kg schließen: 10 € : 4 = 2,50 €","Auf 7 kg hochrechnen: 2,50 € · 7 = 17,50 €","Antwortsatz mit Einheit schreiben"], hint:"Erst aufschreiben, dann auf 1, dann auf die gesuchte Menge.", explain:"Ansatz → Schluss auf 1 → Schluss auf die gesuchte Menge → Antwort."}
+      ],
+      profi:[
+        {type:"gap", q:"Ein 3D-Drucker verbraucht für 18 Teile 450 g Filament. Für 50 Teile braucht er ___ g.", a:["1250","1.250"], hint:"Gramm pro Teil.", explain:"450 g : 18 = 25 g pro Teil; 50 · 25 g = 1250 g."},
+        {type:"gap", q:"Ein Auto verbraucht auf 150 km genau 9,3 l. Auf 400 km verbraucht es ___ l.", a:["24,8","24,80"], hint:"Verbrauch pro km oder pro 100 km.", explain:"9,3 l : 150 = 0,062 l pro km; 400 · 0,062 l = 24,8 l."},
+        {type:"gap", q:"Eine Solaranlage liefert in 6 Stunden 21 kWh. In 15 Stunden liefert sie ___ kWh.", a:["52,5","52,50"], hint:"kWh pro Stunde.", explain:"21 : 6 = 3,5 kWh pro Stunde; 15 · 3,5 = 52,5 kWh."},
+        {type:"choice", q:"12 Stück eines Bauteils kosten 78 €. Was kosten 20 Stück?", options:["130 €","120 €","156 €"], a:0, hint:"Preis pro Stück: 78 € : 12.", explain:"78 € : 12 = 6,50 €; 20 · 6,50 € = 130 €."},
+        {type:"truefalse", q:"Zwei Größen sind proportional, wenn der Quotient y : x immer gleich bleibt.", a:true, hint:"Denk an „Preis pro Kilogramm“.", explain:"Richtig: y : x = konstant (hier der Preis pro Einheit)."},
+        {type:"gap", q:"4 m² Fliesen kosten 90 €. Dann kosten 7,5 m² ___ €.", a:["168,75"], hint:"Preis pro m²: 90 € : 4.", explain:"90 € : 4 = 22,50 € pro m²; 7,5 · 22,50 € = 168,75 €."},
+        {type:"choice", q:"Aus der Verhältnisgleichung 5 : 8 = 12,5 : x folgt x = …", options:["20","7,8","31,25"], a:0, hint:"Kreuzweise multiplizieren: 5 · x = 8 · 12,5.", explain:"5x = 100, also x = 20."}
+      ]},
+
+    { id:"antiproportional", icon:"🔁", title:"Antiproportionaler Dreisatz", sub:"Je mehr …, desto weniger …",
+      basis:[
+        {type:"gap", q:"2 Arbeiter brauchen für eine Arbeit 6 Tage. 1 Arbeiter braucht ___ Tage.", a:["12"], hint:"Weniger Arbeiter → mehr Tage: mal 2.", explain:"Ein Arbeiter braucht doppelt so lange: 6 · 2 = 12 Tage."},
+        {type:"gap", q:"4 Arbeiter brauchen 6 Tage. 12 Arbeiter brauchen ___ Tage.", a:["2"], hint:"Erst auf 1 Arbeiter: 4 · 6 = 24 Tage.", explain:"24 Tage : 12 = 2 Tage."},
+        {type:"choice", q:"Welche Zuordnung ist antiproportional?", options:["Anzahl Äpfel → Preis","Anzahl Pumpen → Zeit zum Leeren eines Beckens","Fahrzeit → Strecke bei gleichem Tempo"], a:1, hint:"Mehr Pumpen: Wird es schneller oder langsamer?", explain:"Mehr Pumpen → weniger Zeit. Das ist antiproportional."},
+        {type:"truefalse", q:"Wenn doppelt so viele Maler arbeiten, brauchen sie nur halb so lange.", a:true, hint:"Je mehr Maler, desto weniger Zeit.", explain:"Richtig – doppelte Anzahl, halbe Zeit."},
+        {type:"gap", q:"Mit 10 km/h braucht man für eine Strecke 6 Stunden. Mit 20 km/h braucht man ___ Stunden.", a:["3"], hint:"Doppeltes Tempo, halbe Zeit.", explain:"10 · 6 = 60 (Strecke in km); 60 : 20 = 3 Stunden."},
+        {type:"gap", q:"3 Pumpen leeren ein Becken in 8 Stunden. 6 Pumpen brauchen ___ Stunden.", a:["4"], hint:"Doppelt so viele Pumpen.", explain:"3 · 8 = 24 Pumpenstunden; 24 : 6 = 4 Stunden."},
+        {type:"choice", q:"6 Personen essen einen Vorrat in 10 Tagen auf. Wie lange reicht er für 3 Personen?", options:["5 Tage","20 Tage","13 Tage"], a:1, hint:"Halb so viele Personen, wie lange reicht es?", explain:"6 · 10 = 60 Personentage; 60 : 3 = 20 Tage."}
+      ],
+      standard:[
+        {type:"gap", q:"5 Maschinen schaffen einen Auftrag in 12 Stunden. 4 Maschinen brauchen ___ Stunden.", a:["15"], hint:"Erst auf 1 Maschine: 5 · 12.", explain:"60 Stunden : 4 = 15 Stunden."},
+        {type:"gap", q:"Ein Vorrat reicht für 8 Pferde 15 Tage. Für 10 Pferde reicht er ___ Tage.", a:["12"], hint:"Mehr Pferde → weniger Tage.", explain:"8 · 15 = 120 Pferdetage; 120 : 10 = 12 Tage."},
+        {type:"gap", q:"Bei 60 km/h dauert eine Fahrt 2,5 Stunden. Bei 100 km/h dauert sie ___ Stunden.", a:["1,5","1,50"], hint:"Strecke = Tempo · Zeit.", explain:"60 · 2,5 = 150 km; 150 : 100 = 1,5 Stunden."},
+        {type:"choice", q:"9 Arbeiter brauchen für ein Dach 8 Tage. Wie lange brauchen 6 Arbeiter?", options:["12 Tage","5,3 Tage","10 Tage"], a:0, hint:"Weniger Arbeiter → mehr Tage.", explain:"9 · 8 = 72 Arbeitertage; 72 : 6 = 12 Tage."},
+        {type:"truefalse", q:"Bei antiproportionalen Größen bleibt das Produkt x · y immer gleich.", a:true, hint:"Denk an „Arbeiter · Tage“.", explain:"Richtig: x · y = konstant."},
+        {type:"gap", q:"4 Rohre füllen einen Tank in 9 Stunden. 6 Rohre füllen ihn in ___ Stunden.", a:["6"], hint:"4 · 9 = ?", explain:"36 Rohrstunden : 6 = 6 Stunden."},
+        {type:"sort", q:"Bringe die Schritte des antiproportionalen Dreisatzes in die richtige Reihenfolge.", items:["Gegeben: 4 Arbeiter brauchen 15 Tage; gesucht: 10 Arbeiter","Auf 1 Arbeiter schließen: 15 · 4 = 60 Tage","Auf 10 Arbeiter schließen: 60 : 10 = 6 Tage","Antwortsatz mit Einheit schreiben"], hint:"Erst malnehmen (auf 1), dann teilen (auf die gesuchte Anzahl).", explain:"Ansatz → Schluss auf 1 (mal) → Schluss auf die gesuchte Anzahl (durch) → Antwort."}
+      ],
+      profi:[
+        {type:"gap", q:"7 Arbeiter brauchen 18 Tage. Mit 9 Arbeitern dauert es ___ Tage.", a:["14"], hint:"7 · 18 = ?", explain:"126 Arbeitertage : 9 = 14 Tage."},
+        {type:"gap", q:"Ein Schiff mit 12 Knoten braucht 35 Stunden. Mit 15 Knoten braucht es ___ Stunden.", a:["28"], hint:"Mehr Tempo → weniger Zeit.", explain:"12 · 35 = 420; 420 : 15 = 28 Stunden."},
+        {type:"gap", q:"Ein Vorrat reicht für 24 Personen 35 Tage. Nach 5 Tagen reisen 4 Personen ab. Der Rest reicht für die übrigen Personen noch ___ Tage.", a:["36"], hint:"Wie viele Personentage sind nach 5 Tagen noch übrig?", explain:"Gesamt 24 · 35 = 840; verbraucht 24 · 5 = 120; Rest 720 Personentage : 20 Personen = 36 Tage."},
+        {type:"choice", q:"3 Pumpen leeren ein Becken in 2,5 Stunden. Wie viele Pumpen braucht man, um es in 1,5 Stunden zu leeren?", options:["5","4","7,5"], a:0, hint:"3 · 2,5 = Pumpenstunden.", explain:"3 · 2,5 = 7,5 Pumpenstunden; 7,5 : 1,5 = 5 Pumpen."},
+        {type:"truefalse", q:"8 Arbeiter brauchen 6 Tage. Dann brauchen 12 Arbeiter 9 Tage.", a:false, hint:"Mehr Arbeiter → weniger Tage.", explain:"8 · 6 = 48; 48 : 12 = 4 Tage."},
+        {type:"gap", q:"3 Druckmaschinen brauchen 14 Stunden. 7 Maschinen brauchen ___ Minuten.", a:["360"], hint:"Erst Stunden, dann in Minuten umrechnen.", explain:"3 · 14 = 42 Maschinenstunden; 42 : 7 = 6 Stunden = 360 Minuten."},
+        {type:"gap", q:"Ein Rechteck hat immer den Flächeninhalt 48 cm². Ist die Länge 7,5 cm, so ist die Breite ___ cm.", a:["6,4","6,40"], hint:"Länge · Breite = 48.", explain:"Länge und Breite sind antiproportional: 48 : 7,5 = 6,4 cm."}
+      ]},
+
+    { id:"alltag", icon:"🛠️", title:"Alltag & Beruf", sub:"Rezepte, Maßstab, Lohn",
+      basis:[
+        {type:"gap", q:"Ein Rezept für 4 Personen braucht 200 g Nudeln. Für 8 Personen braucht man ___ g.", a:["400"], hint:"Doppelt so viele Personen.", explain:"Doppelte Personenzahl, doppelte Menge: 400 g."},
+        {type:"gap", q:"Angenommener Kurs: 1 € sind 1,10 US-Dollar. 10 € sind ___ US-Dollar.", a:["11"], hint:"Mal 10.", explain:"10 · 1,10 = 11 US-Dollar."},
+        {type:"gap", q:"Maßstab 1 : 100 000. 1 cm auf der Karte sind in Wirklichkeit ___ km.", a:["1"], hint:"100 000 cm in km umrechnen.", explain:"100 000 cm = 1000 m = 1 km."},
+        {type:"choice", q:"Ein Handwerker bekommt 15 € pro Stunde. Für 6 Stunden bekommt er …", options:["90 €","21 €","60 €"], a:0, hint:"Stundenlohn mal Stunden.", explain:"6 · 15 € = 90 €."},
+        {type:"truefalse", q:"Wenn 3 kg Orangen 6 € kosten, kosten 6 kg genau 12 €.", a:true, hint:"Doppelte Menge.", explain:"Richtig: Doppelte Menge, doppelter Preis."},
+        {type:"gap", q:"Ein Wasserhahn liefert 5 Liter in 2 Minuten. In 6 Minuten liefert er ___ Liter.", a:["15"], hint:"Wie viel pro Minute?", explain:"5 l : 2 = 2,5 l pro Minute; 6 · 2,5 l = 15 l."},
+        {type:"choice", q:"Ein Fahrrad fährt gleichmäßig 24 km in 2 Stunden. Wie weit kommt es in 5 Stunden?", options:["60 km","48 km","120 km"], a:0, hint:"Kilometer pro Stunde zuerst.", explain:"24 km : 2 = 12 km/h; 5 · 12 km = 60 km."}
+      ],
+      standard:[
+        {type:"gap", q:"Rezept für 6 Personen: 450 g Mehl. Für 10 Personen braucht man ___ g Mehl.", a:["750"], hint:"Mehl pro Person.", explain:"450 g : 6 = 75 g; 10 · 75 g = 750 g."},
+        {type:"gap", q:"Maßstab 1 : 25 000. 8 cm auf der Karte sind in Wirklichkeit ___ m.", a:["2000","2.000"], hint:"Erst in cm, dann in m umrechnen.", explain:"8 · 25 000 cm = 200 000 cm = 2000 m."},
+        {type:"gap", q:"Angenommener Kurs: Für 50 € gibt es 55 US-Dollar. Für 80 € gibt es ___ US-Dollar.", a:["88"], hint:"Dollar pro Euro: 55 : 50.", explain:"55 : 50 = 1,10 Dollar pro €; 80 · 1,10 = 88 US-Dollar."},
+        {type:"choice", q:"Ein Azubi verdient bei 35 Stunden pro Woche 420 €. Wie viel bei 40 Stunden (gleicher Stundenlohn)?", options:["480 €","465 €","490 €"], a:0, hint:"Stundenlohn: 420 € : 35.", explain:"420 € : 35 = 12 € pro Stunde; 40 · 12 € = 480 €."},
+        {type:"truefalse", q:"9 cm auf einer Karte im Maßstab 1 : 50 000 sind in Wirklichkeit 4,5 km.", a:true, hint:"9 · 50 000 cm = ?", explain:"450 000 cm = 4500 m = 4,5 km."},
+        {type:"gap", q:"Ein 40-Liter-Tank wird in 8 Minuten gefüllt. Nach 3 Minuten sind ___ Liter drin.", a:["15"], hint:"Liter pro Minute.", explain:"40 l : 8 = 5 l pro Minute; 3 · 5 l = 15 l."},
+        {type:"sort", q:"Sortiere nach dem Preis pro kg: vom günstigsten zum teuersten.", items:["2 kg für 5,00 €","3 kg für 8,10 €","5 kg für 14,00 €","0,5 kg für 1,60 €"], hint:"Rechne alle Angebote auf 1 kg um.", explain:"2,50 € < 2,70 € < 2,80 € < 3,20 € pro kg."}
+      ],
+      profi:[
+        {type:"gap", q:"Ein Bauplan hat den Maßstab 1 : 50. Eine Wand ist im Plan 17,2 cm lang. In Wirklichkeit sind das ___ m.", a:["8,6","8,60"], hint:"17,2 · 50 cm, dann in m.", explain:"17,2 · 50 = 860 cm = 8,6 m."},
+        {type:"gap", q:"Ein Fahrzeug verbraucht 6,4 l auf 100 km. Für 350 km braucht es ___ l.", a:["22,4","22,40"], hint:"350 km sind 3,5 mal 100 km.", explain:"3,5 · 6,4 l = 22,4 l."},
+        {type:"gap", q:"Für 2,4 kg Betonmischung braucht man 0,4 l Wasser. Für 9 kg braucht man ___ l Wasser.", a:["1,5","1,50"], hint:"Wasser pro kg: 0,4 : 2,4.", explain:"0,4 l : 2,4 = 1/6 l pro kg; 9 · 1/6 l = 1,5 l."},
+        {type:"choice", q:"Bei 38,5 Stunden verdient jemand 654,50 € brutto. Wie viel bei 42 Stunden (gleicher Stundenlohn)?", options:["714,00 €","700,00 €","726,50 €"], a:0, hint:"Stundenlohn: 654,50 € : 38,5.", explain:"654,50 € : 38,5 = 17 € pro Stunde; 42 · 17 € = 714,00 €."},
+        {type:"truefalse", q:"Bei gleichbleibendem Stundenlohn ist die Zuordnung „Arbeitsstunden → Lohn“ antiproportional.", a:false, hint:"Mehr Stunden: Wird der Lohn größer oder kleiner?", explain:"Mehr Stunden → mehr Lohn. Das ist proportional."},
+        {type:"gap", q:"Farbe und Wasser werden im Verhältnis 3 : 5 gemischt. Zu 4,5 l Farbe gehören ___ l Wasser.", a:["7,5","7,50"], hint:"4,5 : 3 = ?", explain:"4,5 : 3 = 1,5; 1,5 · 5 = 7,5 l Wasser."},
+        {type:"gap", q:"Maßstab 1 : 200 000. Zwei Orte sind 13 km voneinander entfernt. Auf der Karte sind es ___ cm.", a:["6,5","6,50"], hint:"13 km in cm: 1 300 000 cm.", explain:"1 300 000 cm : 200 000 = 6,5 cm."}
+      ]},
+
+    { id:"typ", icon:"🧠", title:"Typ erkennen & Ansatz", sub:"Proportional, antiproportional oder keins von beiden?",
+      basis:[
+        {type:"choice", q:"Anzahl Brötchen → Gesamtpreis. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:0, hint:"Mehr Brötchen: Wird es teurer oder billiger?", explain:"Mehr Brötchen → höherer Preis, im gleichen Verhältnis: proportional."},
+        {type:"choice", q:"Anzahl Arbeiter → Zeit bis zur Fertigstellung. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:1, hint:"Mehr Arbeiter, was passiert mit der Zeit?", explain:"Mehr Arbeiter → weniger Zeit: antiproportional."},
+        {type:"truefalse", q:"Beim proportionalen Dreisatz wird im ersten Schritt durch die gegebene Anzahl geteilt.", a:true, hint:"Auf die Einheit 1 schließen.", explain:"Richtig, z. B. 4 kg → 10 €: 10 € : 4 = 2,50 € für 1 kg."},
+        {type:"choice", q:"Alter einer Person → Körpergröße. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:2, hint:"Wird man doppelt so alt, ist man dann doppelt so groß?", explain:"Das wäre unsinnig – weder proportional noch antiproportional."},
+        {type:"choice", q:"Tempo → Fahrzeit bei fester Strecke. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:1, hint:"Doppeltes Tempo, wie lange dauert die Fahrt?", explain:"Doppeltes Tempo → halbe Zeit: antiproportional."},
+        {type:"choice", q:"Bei antiproportionalen Größen gilt: Verdoppelt sich x, dann wird y …", options:["doppelt so groß","halb so groß","gleich groß"], a:1, hint:"Denk an Arbeiter und Tage.", explain:"Doppeltes x → halbes y."},
+        {type:"truefalse", q:"Beim antiproportionalen Dreisatz wird im ersten Schritt mit der gegebenen Anzahl multipliziert.", a:true, hint:"4 Arbeiter · 6 Tage = Arbeitertage.", explain:"Richtig: Man berechnet zuerst das gleichbleibende Produkt."}
+      ],
+      standard:[
+        {type:"choice", q:"Anzahl Pumpen → Zeit zum Leeren eines Beckens. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:1, hint:"Mehr Pumpen, kürzere Zeit.", explain:"Antiproportional: Pumpen · Zeit = konstant."},
+        {type:"choice", q:"Seitenlänge eines Quadrats → Umfang. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:0, hint:"Umfang = 4 · a.", explain:"U = 4 · a, der Quotient U : a = 4 ist konstant: proportional."},
+        {type:"choice", q:"Seitenlänge eines Quadrats → Flächeninhalt. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:2, hint:"Verdopple die Seite: Wie ändert sich die Fläche?", explain:"A = a · a. Doppelte Seite → vierfache Fläche. Weder noch."},
+        {type:"truefalse", q:"Bei einer proportionalen Zuordnung ist der Quotient y : x immer gleich.", a:true, hint:"Preis pro kg bleibt gleich.", explain:"Richtig: y : x = konstant."},
+        {type:"truefalse", q:"Bei einer antiproportionalen Zuordnung ist die Summe x + y immer gleich.", a:false, hint:"Welche Rechenart bleibt gleich?", explain:"Falsch: Das Produkt x · y bleibt gleich."},
+        {type:"choice", q:"Welche Wertetabelle gehört zu einer proportionalen Zuordnung?", options:["x = 2, 4, 6 und y = 3, 6, 9","x = 2, 4, 6 und y = 6, 3, 2","keine von beiden"], a:0, hint:"Prüfe y : x.", explain:"Erste Tabelle: y : x = 1,5 immer gleich. Die zweite ist antiproportional (x · y = 12)."},
+        {type:"sort", q:"5 Maschinen brauchen 12 h. Wie lange brauchen 3 Maschinen? Bringe die Schritte in die richtige Reihenfolge.", items:["Typ erkennen: weniger Maschinen → mehr Stunden","Auf 1 Maschine schließen: 12 h · 5 = 60 h","Auf 3 Maschinen schließen: 60 h : 3 = 20 h","Antwort: 3 Maschinen brauchen 20 Stunden"], hint:"Erst den Typ bestimmen, dann rechnen.", explain:"Typ → Schluss auf 1 (mal) → Schluss auf 3 (durch) → Antwortsatz."}
+      ],
+      profi:[
+        {type:"choice", q:"Warenwert → Rabatt in Euro, wenn immer 15 % Rabatt gegeben werden. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:0, hint:"Rabatt : Warenwert = 0,15.", explain:"Der Quotient Rabatt : Warenwert ist immer 0,15: proportional."},
+        {type:"choice", q:"Anzahl Kopien → Preis, mit 5 € Grundgebühr plus 0,10 € pro Kopie. Welcher Typ?", options:["proportional","antiproportional","weder noch"], a:2, hint:"Was kosten 0 Kopien?", explain:"Bei 0 Kopien zahlt man schon 5 €, der Quotient bleibt nicht gleich. Weder noch."},
+        {type:"truefalse", q:"Bei festen Gesamtkosten ist „Anzahl Personen → Kosten pro Person“ antiproportional.", a:true, hint:"Mehr Personen teilen sich dieselben Kosten.", explain:"Personen · Kosten pro Person = Gesamtkosten = konstant."},
+        {type:"gap", q:"Eine Zuordnung ist antiproportional mit x · y = 36. Für x = 4 gilt y = ___.", a:["9"], hint:"36 : 4.", explain:"y = 36 : 4 = 9."},
+        {type:"choice", q:"4 Maschinen produzieren in 6 Tagen 480 Teile. Wie viele Teile produzieren 6 Maschinen in 5 Tagen?", options:["600","450","576"], a:0, hint:"Teile pro Maschine und Tag.", explain:"480 : 4 : 6 = 20 Teile pro Maschine und Tag; 20 · 6 · 5 = 600."},
+        {type:"sort", q:"Bringe den zusammengesetzten Dreisatz (4 Maschinen, 6 Tage, 480 Teile → 6 Maschinen, 5 Tage) in die richtige Reihenfolge.", items:["Typ erkennen: mehr Maschinen und mehr Tage → mehr Teile","Auf 1 Maschine und 1 Tag schließen: 480 : 4 : 6 = 20 Teile","Auf 6 Maschinen und 5 Tage hochrechnen: 20 · 6 · 5","Antwort: 600 Teile"], hint:"Erst Typ, dann auf 1 · 1, dann hochrechnen.", explain:"Typ → Schluss auf 1 Maschine und 1 Tag → Hochrechnen → Antwort."},
+        {type:"truefalse", q:"Ein Dreisatz liefert nur dann ein richtiges Ergebnis, wenn die Zuordnung proportional oder antiproportional ist.", a:true, hint:"Denk an die Grundgebühr beim Kopieren.", explain:"Richtig – sonst muss man mit anderen Methoden rechnen."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Der Dreisatz in drei Schritten", rows:[["1 · Ansatz","Gegeben und gesucht in einer Zeile aufschreiben; Typ bestimmen (mehr → mehr oder mehr → weniger?)"],["2 · Schluss auf 1","proportional: durch die gegebene Anzahl teilen · antiproportional: mit der gegebenen Anzahl malnehmen"],["3 · Schluss auf die gesuchte Menge","proportional: mal die gesuchte Anzahl · antiproportional: durch die gesuchte Anzahl"],["4 · Antwort","Antwortsatz mit Einheit; Ergebnis auf Sinn prüfen"]]},
+    {title:"Proportional (je mehr, desto mehr)", rows:[["Merkmal","Der Quotient y : x bleibt gleich"],["Beispiel","3 kg kosten 6 € → 1 kg kostet 2 € → 5 kg kosten 10 €"],["Probe","Doppelte Menge → doppelter Preis"]]},
+    {title:"Antiproportional (je mehr, desto weniger)", rows:[["Merkmal","Das Produkt x · y bleibt gleich"],["Beispiel","4 Arbeiter brauchen 6 Tage → 1 Arbeiter braucht 24 Tage → 8 Arbeiter brauchen 3 Tage"],["Probe","Doppelt so viele → halb so lange"]]},
+    {title:"Typische Zuordnungen", rows:[["Menge → Preis","proportional"],["Arbeitsstunden → Lohn","proportional"],["Arbeiter → Zeit","antiproportional"],["Tempo → Fahrzeit (feste Strecke)","antiproportional"],["Alter → Körpergröße","weder noch"],["Anzahl Kopien → Preis mit Grundgebühr","weder noch"]]},
+    {title:"Maßstab & Verhältnisgleichung", rows:[["Maßstab 1 : 50 000","1 cm auf der Karte = 50 000 cm = 500 m in Wirklichkeit"],["Umrechnung","1 km = 1000 m = 100 000 cm"],["Verhältnisgleichung","a : b = c : x  ⇒  x = b · c : a"]]},
+    {title:"Häufige Fehler", rows:[["Typ nicht geprüft","Immer zuerst fragen: Wird es mehr oder weniger?"],["Einheiten vermischt","Vorher in dieselbe Einheit umrechnen"],["Ohne Antwortsatz","Immer mit Einheit antworten"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Versuch’s noch einmal.","Kein Problem – Fehler sind zum Lernen da.","Nicht ganz. Du schaffst das!","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Stark! 💪","Genau so! ✅","Super gemacht! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Rechenlehrling","Zahlenentdecker:in","Dreisatz-Profi in Ausbildung","Könner:in","Expert:in","Meister:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#0f766e","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
