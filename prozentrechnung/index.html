@@ -1,0 +1,2000 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Übungsseite Prozentrechnung (Mathematik, Klasse 11). Alle Inhalte stehen im Block CONFIG. -->
+<title>Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#1d4ed8;--acc2:#1e3a8a;--accSoft:#e4ecff;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+ "storageKey": "uebungsseite-prozentrechnung-klasse11",
+ "subject": "Mathematik · Klasse 11",
+ "title": "Prozentrechnung",
+ "intro": "Vom Dreisatz zur Prozentrechnung: Grundwert, Prozentwert, Prozentsatz, Rabatt und Mehrwertsteuer – drei Stufen, vier Missionen, Tipps, Erklärungen und Abzeichen. Bei Lückenaufgaben gibst du nur die Zahl ein (Dezimalkomma ist erlaubt). Dein Fortschritt wird auf diesem Gerät gespeichert.",
+ "teacher": "Prozent-Training",
+ "roundLength": 6,
+ "levels": {
+  "basis": {
+   "name": "Basis",
+   "text": "Grundlagen sicher üben",
+   "xp": 10,
+   "icon": "🌱"
+  },
+  "standard": {
+   "name": "Standard",
+   "text": "Typische Aufgaben",
+   "xp": 15,
+   "icon": "⚡"
+  },
+  "profi": {
+   "name": "Profi",
+   "text": "Knifflig – für Ehrgeizige",
+   "xp": 20,
+   "icon": "🏆"
+  }
+ },
+ "missions": [
+  {
+   "id": "grundbegriffe",
+   "icon": "📊",
+   "title": "Grundbegriffe & Umrechnen",
+   "sub": "Grundwert, Prozentwert, Prozentsatz · Bruch, Dezimalzahl, Prozent",
+   "basis": [
+    {
+     "type": "gap",
+     "q": "25 % als Dezimalzahl geschrieben: ___",
+     "a": [
+      "0,25",
+      "0,25 %",
+      "0,25%",
+      "0,25 €",
+      "0,25€"
+     ],
+     "hint": "Prozent heißt „von Hundert“: 25 : 100.",
+     "explain": "25 % = 25/100 = 0,25."
+    },
+    {
+     "type": "gap",
+     "q": "1/2 sind ___ %.",
+     "a": [
+      "50",
+      "50,00",
+      "50,00 %",
+      "50,00%",
+      "50,00 €",
+      "50,00€",
+      "50 %",
+      "50%",
+      "50 €",
+      "50€",
+      "50,0",
+      "50,0 %",
+      "50,0%",
+      "50,0 €",
+      "50,0€"
+     ],
+     "hint": "Erweitere auf Hundertstel.",
+     "explain": "1/2 = 50/100 = 50 %."
+    },
+    {
+     "type": "choice",
+     "q": "„20 % von 80 € sind 16 €.“ Welche Größe sind die 80 €?",
+     "options": [
+      "Grundwert G",
+      "Prozentwert W",
+      "Prozentsatz p %"
+     ],
+     "a": 0,
+     "hint": "Das Ganze, von dem man ausgeht, ist immer 100 %.",
+     "explain": "80 € ist das Ganze (100 %), also der Grundwert G."
+    },
+    {
+     "type": "choice",
+     "q": "„20 % von 80 € sind 16 €.“ Welche Größe ist der Prozentwert W?",
+     "options": [
+      "16 €",
+      "80 €",
+      "20 %"
+     ],
+     "a": 0,
+     "hint": "Der Prozentwert ist der Anteil in Euro, Stück, kg …",
+     "explain": "16 € ist der Anteil vom Ganzen, also der Prozentwert W."
+    },
+    {
+     "type": "truefalse",
+     "q": "1 % ist ein Hundertstel des Grundwerts.",
+     "a": true,
+     "hint": "Prozent = pro centum = von Hundert.",
+     "explain": "Richtig: 1 % = 1/100 des Grundwerts."
+    },
+    {
+     "type": "gap",
+     "q": "0,75 sind ___ %.",
+     "a": [
+      "75",
+      "75 %",
+      "75%",
+      "75 €",
+      "75€",
+      "75,00",
+      "75,00 %",
+      "75,00%",
+      "75,00 €",
+      "75,00€",
+      "75,0",
+      "75,0 %",
+      "75,0%",
+      "75,0 €",
+      "75,0€"
+     ],
+     "hint": "Mal 100 rechnen.",
+     "explain": "0,75 · 100 = 75, also 75 %."
+    },
+    {
+     "type": "gap",
+     "q": "10 % von 50 € sind ___ €.",
+     "a": [
+      "5",
+      "5,00",
+      "5,00 %",
+      "5,00%",
+      "5,00 €",
+      "5,00€",
+      "5 %",
+      "5%",
+      "5 €",
+      "5€",
+      "5,0",
+      "5,0 %",
+      "5,0%",
+      "5,0 €",
+      "5,0€"
+     ],
+     "hint": "10 % ist ein Zehntel.",
+     "explain": "50 € : 10 = 5 €."
+    }
+   ],
+   "standard": [
+    {
+     "type": "gap",
+     "q": "3/4 sind ___ %.",
+     "a": [
+      "75",
+      "75 %",
+      "75%",
+      "75 €",
+      "75€",
+      "75,00",
+      "75,00 %",
+      "75,00%",
+      "75,00 €",
+      "75,00€",
+      "75,0",
+      "75,0 %",
+      "75,0%",
+      "75,0 €",
+      "75,0€"
+     ],
+     "hint": "Erweitere mit 25.",
+     "explain": "3/4 = 75/100 = 75 %."
+    },
+    {
+     "type": "gap",
+     "q": "1/5 sind ___ %.",
+     "a": [
+      "20",
+      "20 %",
+      "20%",
+      "20 €",
+      "20€",
+      "20,00",
+      "20,00 %",
+      "20,00%",
+      "20,00 €",
+      "20,00€",
+      "20,0",
+      "20,0 %",
+      "20,0%",
+      "20,0 €",
+      "20,0€"
+     ],
+     "hint": "Erweitere mit 20.",
+     "explain": "1/5 = 20/100 = 20 %."
+    },
+    {
+     "type": "gap",
+     "q": "0,08 sind ___ %.",
+     "a": [
+      "8",
+      "8,0",
+      "8,0 %",
+      "8,0%",
+      "8,0 €",
+      "8,0€",
+      "8,00",
+      "8,00 %",
+      "8,00%",
+      "8,00 €",
+      "8,00€",
+      "8 %",
+      "8%",
+      "8 €",
+      "8€"
+     ],
+     "hint": "Mal 100 rechnen.",
+     "explain": "0,08 · 100 = 8, also 8 %."
+    },
+    {
+     "type": "gap",
+     "q": "12,5 % als Dezimalzahl geschrieben: ___",
+     "a": [
+      "0,125",
+      "0,125 %",
+      "0,125%",
+      "0,125 €",
+      "0,125€"
+     ],
+     "hint": "Durch 100 teilen: Komma zwei Stellen nach links.",
+     "explain": "12,5 : 100 = 0,125."
+    },
+    {
+     "type": "truefalse",
+     "q": "150 % eines Betrags sind mehr als der Betrag selbst.",
+     "a": true,
+     "hint": "Der ganze Betrag sind 100 %.",
+     "explain": "Richtig: 150 % sind das Anderthalbfache des Grundwerts."
+    },
+    {
+     "type": "choice",
+     "q": "Welcher Bruch entspricht 40 %?",
+     "options": [
+      "2/5",
+      "4/100",
+      "1/4"
+     ],
+     "a": 0,
+     "hint": "40 % = 40/100 – kürze.",
+     "explain": "40/100 = 2/5."
+    },
+    {
+     "type": "sort",
+     "q": "Sortiere vom kleinsten zum größten Anteil.",
+     "items": [
+      "1/10",
+      "0,2",
+      "25 %",
+      "1/3",
+      "0,4"
+     ],
+     "hint": "Schreibe alles als Dezimalzahl.",
+     "explain": "0,1 < 0,2 < 0,25 < 0,333… < 0,4."
+    }
+   ],
+   "profi": [
+    {
+     "type": "gap",
+     "q": "1/8 sind ___ %.",
+     "a": [
+      "12,5",
+      "12,50",
+      "12,50 %",
+      "12,50%",
+      "12,50 €",
+      "12,50€",
+      "12,5 %",
+      "12,5%",
+      "12,5 €",
+      "12,5€"
+     ],
+     "hint": "1/8 = 1 : 8.",
+     "explain": "1 : 8 = 0,125 = 12,5 %."
+    },
+    {
+     "type": "gap",
+     "q": "2/3 sind gerundet ___ % (eine Nachkommastelle).",
+     "a": [
+      "66,7",
+      "66,70",
+      "66,70 %",
+      "66,70%",
+      "66,70 €",
+      "66,70€",
+      "66,7 %",
+      "66,7%",
+      "66,7 €",
+      "66,7€"
+     ],
+     "hint": "2 : 3 = 0,666…",
+     "explain": "0,6666… · 100 ≈ 66,7 %."
+    },
+    {
+     "type": "gap",
+     "q": "0,5 % als Dezimalzahl geschrieben: ___",
+     "a": [
+      "0,005",
+      "0,005 %",
+      "0,005%",
+      "0,005 €",
+      "0,005€"
+     ],
+     "hint": "Durch 100 teilen.",
+     "explain": "0,5 : 100 = 0,005."
+    },
+    {
+     "type": "gap",
+     "q": "1,35 sind ___ %.",
+     "a": [
+      "135",
+      "135,0",
+      "135,0 %",
+      "135,0%",
+      "135,0 €",
+      "135,0€",
+      "135 %",
+      "135%",
+      "135 €",
+      "135€",
+      "135,00",
+      "135,00 %",
+      "135,00%",
+      "135,00 €",
+      "135,00€"
+     ],
+     "hint": "Mal 100 rechnen.",
+     "explain": "1,35 · 100 = 135 %."
+    },
+    {
+     "type": "truefalse",
+     "q": "„Der Preis sinkt um 100 %“ bedeutet: Danach kostet es 0 €.",
+     "a": true,
+     "hint": "100 % sind der ganze Preis.",
+     "explain": "Richtig: Der ganze Preis wird abgezogen, es bleibt 0 €."
+    },
+    {
+     "type": "choice",
+     "q": "„Der Preis stieg um 12 €, das sind 10 %.“ Wie hoch war der Grundwert?",
+     "options": [
+      "120 €",
+      "132 €",
+      "12 €"
+     ],
+     "a": 0,
+     "hint": "10 % sind 12 €. Wie viel sind dann 100 %?",
+     "explain": "12 € · 10 = 120 € (der alte Preis ist der Grundwert)."
+    },
+    {
+     "type": "sort",
+     "q": "Sortiere vom kleinsten zum größten Wert.",
+     "items": [
+      "0,5 %",
+      "1/50",
+      "3 %",
+      "0,3",
+      "1/3"
+     ],
+     "hint": "Schreibe alles als Dezimalzahl.",
+     "explain": "0,005 < 0,02 < 0,03 < 0,3 < 0,333…"
+    }
+   ]
+  },
+  {
+   "id": "werte",
+   "icon": "🧮",
+   "title": "Prozentwert & Grundwert",
+   "sub": "W = G · p %   ·   G = W : p %",
+   "basis": [
+    {
+     "type": "gap",
+     "q": "10 % von 300 € sind ___ €.",
+     "a": [
+      "30",
+      "30,00",
+      "30,00 %",
+      "30,00%",
+      "30,00 €",
+      "30,00€",
+      "30,0",
+      "30,0 %",
+      "30,0%",
+      "30,0 €",
+      "30,0€",
+      "30 %",
+      "30%",
+      "30 €",
+      "30€"
+     ],
+     "hint": "10 % ist ein Zehntel.",
+     "explain": "300 € : 10 = 30 €."
+    },
+    {
+     "type": "gap",
+     "q": "50 % von 64 kg sind ___ kg.",
+     "a": [
+      "32",
+      "32,0",
+      "32,0 %",
+      "32,0%",
+      "32,0 €",
+      "32,0€",
+      "32,00",
+      "32,00 %",
+      "32,00%",
+      "32,00 €",
+      "32,00€",
+      "32 %",
+      "32%",
+      "32 €",
+      "32€"
+     ],
+     "hint": "50 % ist die Hälfte.",
+     "explain": "64 kg : 2 = 32 kg."
+    },
+    {
+     "type": "gap",
+     "q": "25 % von 200 sind ___.",
+     "a": [
+      "50",
+      "50,00",
+      "50,00 %",
+      "50,00%",
+      "50,00 €",
+      "50,00€",
+      "50 %",
+      "50%",
+      "50 €",
+      "50€",
+      "50,0",
+      "50,0 %",
+      "50,0%",
+      "50,0 €",
+      "50,0€"
+     ],
+     "hint": "25 % ist ein Viertel.",
+     "explain": "200 : 4 = 50."
+    },
+    {
+     "type": "gap",
+     "q": "1 % von 700 € sind ___ €.",
+     "a": [
+      "7",
+      "7 %",
+      "7%",
+      "7 €",
+      "7€",
+      "7,00",
+      "7,00 %",
+      "7,00%",
+      "7,00 €",
+      "7,00€",
+      "7,0",
+      "7,0 %",
+      "7,0%",
+      "7,0 €",
+      "7,0€"
+     ],
+     "hint": "1 % ist ein Hundertstel.",
+     "explain": "700 € : 100 = 7 €."
+    },
+    {
+     "type": "choice",
+     "q": "Mit welcher Formel berechnet man den Prozentwert W?",
+     "options": [
+      "W = G · p %",
+      "W = G : p %",
+      "W = p % : G"
+     ],
+     "a": 0,
+     "hint": "„20 % von 80“ – das „von“ bedeutet „mal“.",
+     "explain": "W = G · p %, z. B. 80 · 0,20 = 16."
+    },
+    {
+     "type": "gap",
+     "q": "10 % sind 8 €. Der Grundwert (100 %) ist ___ €.",
+     "a": [
+      "80",
+      "80,00",
+      "80,00 %",
+      "80,00%",
+      "80,00 €",
+      "80,00€",
+      "80,0",
+      "80,0 %",
+      "80,0%",
+      "80,0 €",
+      "80,0€",
+      "80 %",
+      "80%",
+      "80 €",
+      "80€"
+     ],
+     "hint": "100 % sind zehnmal so viel wie 10 %.",
+     "explain": "8 € · 10 = 80 €."
+    },
+    {
+     "type": "truefalse",
+     "q": "20 % von 50 sind 10.",
+     "a": true,
+     "hint": "20 % ist ein Fünftel.",
+     "explain": "Richtig: 50 : 5 = 10."
+    }
+   ],
+   "standard": [
+    {
+     "type": "gap",
+     "q": "15 % von 240 € sind ___ €.",
+     "a": [
+      "36",
+      "36,00",
+      "36,00 %",
+      "36,00%",
+      "36,00 €",
+      "36,00€",
+      "36 %",
+      "36%",
+      "36 €",
+      "36€",
+      "36,0",
+      "36,0 %",
+      "36,0%",
+      "36,0 €",
+      "36,0€"
+     ],
+     "hint": "10 % + 5 %.",
+     "explain": "24 € + 12 € = 36 € (oder 240 · 0,15)."
+    },
+    {
+     "type": "gap",
+     "q": "35 % von 80 Lernenden sind ___ Lernende.",
+     "a": [
+      "28",
+      "28 %",
+      "28%",
+      "28 €",
+      "28€",
+      "28,0",
+      "28,0 %",
+      "28,0%",
+      "28,0 €",
+      "28,0€",
+      "28,00",
+      "28,00 %",
+      "28,00%",
+      "28,00 €",
+      "28,00€"
+     ],
+     "hint": "80 · 0,35.",
+     "explain": "80 · 0,35 = 28."
+    },
+    {
+     "type": "gap",
+     "q": "12 % von 450 g sind ___ g.",
+     "a": [
+      "54",
+      "54,00",
+      "54,00 %",
+      "54,00%",
+      "54,00 €",
+      "54,00€",
+      "54,0",
+      "54,0 %",
+      "54,0%",
+      "54,0 €",
+      "54,0€",
+      "54 %",
+      "54%",
+      "54 €",
+      "54€"
+     ],
+     "hint": "450 · 0,12.",
+     "explain": "450 g · 0,12 = 54 g."
+    },
+    {
+     "type": "gap",
+     "q": "30 % sind 45 €. Der Grundwert ist ___ €.",
+     "a": [
+      "150",
+      "150 %",
+      "150%",
+      "150 €",
+      "150€",
+      "150,00",
+      "150,00 %",
+      "150,00%",
+      "150,00 €",
+      "150,00€",
+      "150,0",
+      "150,0 %",
+      "150,0%",
+      "150,0 €",
+      "150,0€"
+     ],
+     "hint": "Erst auf 1 % schließen: 45 € : 30.",
+     "explain": "45 € : 30 = 1,50 € (1 %); · 100 = 150 €. Oder: 45 : 0,30 = 150."
+    },
+    {
+     "type": "gap",
+     "q": "8 % eines Betrags sind 12 €. Der Betrag ist ___ €.",
+     "a": [
+      "150",
+      "150 %",
+      "150%",
+      "150 €",
+      "150€",
+      "150,00",
+      "150,00 %",
+      "150,00%",
+      "150,00 €",
+      "150,00€",
+      "150,0",
+      "150,0 %",
+      "150,0%",
+      "150,0 €",
+      "150,0€"
+     ],
+     "hint": "G = W : p %.",
+     "explain": "12 € : 0,08 = 150 €."
+    },
+    {
+     "type": "choice",
+     "q": "6 Lernende einer Klasse tragen eine Brille, das sind 25 %. Wie viele sind in der Klasse?",
+     "options": [
+      "24",
+      "31",
+      "150"
+     ],
+     "a": 0,
+     "hint": "25 % ist ein Viertel der Klasse.",
+     "explain": "6 · 4 = 24 Lernende."
+    },
+    {
+     "type": "truefalse",
+     "q": "Den Grundwert berechnet man mit G = W · p %.",
+     "a": false,
+     "hint": "Wenn W ein Teil von G ist, muss G größer sein …",
+     "explain": "Falsch: G = W : p %."
+    },
+    {
+     "type": "sort",
+     "q": "40 % sind 18 €. Bringe die Schritte zum Grundwert in die richtige Reihenfolge.",
+     "items": [
+      "Gegeben: W = 18 €, p % = 40 %; gesucht: G",
+      "Auf 1 % schließen: 18 € : 40 = 0,45 €",
+      "Auf 100 % schließen: 0,45 € · 100 = 45 €",
+      "Antwort: Der Grundwert beträgt 45 €."
+     ],
+     "hint": "Wie beim Dreisatz: erst auf 1 %, dann auf 100 %.",
+     "explain": "Ansatz → 1 % → 100 % → Antwortsatz."
+    }
+   ],
+   "profi": [
+    {
+     "type": "gap",
+     "q": "17,5 % von 360 € sind ___ €.",
+     "a": [
+      "63",
+      "63 %",
+      "63%",
+      "63 €",
+      "63€",
+      "63,00",
+      "63,00 %",
+      "63,00%",
+      "63,00 €",
+      "63,00€",
+      "63,0",
+      "63,0 %",
+      "63,0%",
+      "63,0 €",
+      "63,0€"
+     ],
+     "hint": "360 · 0,175.",
+     "explain": "360 € · 0,175 = 63 €."
+    },
+    {
+     "type": "gap",
+     "q": "2,5 % von 1840 € sind ___ €.",
+     "a": [
+      "46",
+      "46,00",
+      "46,00 %",
+      "46,00%",
+      "46,00 €",
+      "46,00€",
+      "46 %",
+      "46%",
+      "46 €",
+      "46€",
+      "46,0",
+      "46,0 %",
+      "46,0%",
+      "46,0 €",
+      "46,0€"
+     ],
+     "hint": "1 % sind 18,40 €.",
+     "explain": "18,40 € · 2,5 = 46 €."
+    },
+    {
+     "type": "gap",
+     "q": "Von einem Gehalt gehen 18 % als Sozialabgaben ab, das sind 207 €. Das Bruttogehalt beträgt ___ €.",
+     "a": [
+      "1150",
+      "1150,0",
+      "1150,0 %",
+      "1150,0%",
+      "1150,0 €",
+      "1150,0€",
+      "1150 %",
+      "1150%",
+      "1150 €",
+      "1150€",
+      "1150,00",
+      "1150,00 %",
+      "1150,00%",
+      "1150,00 €",
+      "1150,00€",
+      "1.150"
+     ],
+     "hint": "G = W : p %.",
+     "explain": "207 € : 0,18 = 1150 €."
+    },
+    {
+     "type": "gap",
+     "q": "0,4 % eines Kapitals sind 26 €. Das Kapital beträgt ___ €.",
+     "a": [
+      "6500",
+      "6500,0",
+      "6500,0 %",
+      "6500,0%",
+      "6500,0 €",
+      "6500,0€",
+      "6500,00",
+      "6500,00 %",
+      "6500,00%",
+      "6500,00 €",
+      "6500,00€",
+      "6500 %",
+      "6500%",
+      "6500 €",
+      "6500€",
+      "6.500"
+     ],
+     "hint": "0,4 % = 0,004.",
+     "explain": "26 € : 0,004 = 6500 €."
+    },
+    {
+     "type": "choice",
+     "q": "Nach einer Erhöhung um 20 % kostet ein Rad 540 €. Wie viel kostete es vorher?",
+     "options": [
+      "450 €",
+      "432 €",
+      "520 €"
+     ],
+     "a": 0,
+     "hint": "540 € sind 120 % des alten Preises.",
+     "explain": "540 € : 1,2 = 450 €. (432 € wäre falsch: 20 % von 540 € abziehen geht vom falschen Grundwert aus.)"
+    },
+    {
+     "type": "truefalse",
+     "q": "Wenn 120 % eines Betrags 84 € sind, dann ist der Betrag 70 €.",
+     "a": true,
+     "hint": "84 : 1,2 = ?",
+     "explain": "Richtig: 84 € : 1,2 = 70 €."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Handy kostet nach 15 % Rabatt noch 323 €. Der ursprüngliche Preis war ___ €.",
+     "a": [
+      "380",
+      "380,00",
+      "380,00 %",
+      "380,00%",
+      "380,00 €",
+      "380,00€",
+      "380,0",
+      "380,0 %",
+      "380,0%",
+      "380,0 €",
+      "380,0€",
+      "380 %",
+      "380%",
+      "380 €",
+      "380€"
+     ],
+     "hint": "323 € sind 85 % des alten Preises.",
+     "explain": "323 € : 0,85 = 380 €."
+    }
+   ]
+  },
+  {
+   "id": "prozentsatz",
+   "icon": "🎯",
+   "title": "Prozentsatz berechnen",
+   "sub": "p % = W : G · Zu- und Abnahme in Prozent",
+   "basis": [
+    {
+     "type": "gap",
+     "q": "5 von 10 sind ___ %.",
+     "a": [
+      "50",
+      "50,00",
+      "50,00 %",
+      "50,00%",
+      "50,00 €",
+      "50,00€",
+      "50 %",
+      "50%",
+      "50 €",
+      "50€",
+      "50,0",
+      "50,0 %",
+      "50,0%",
+      "50,0 €",
+      "50,0€"
+     ],
+     "hint": "Die Hälfte.",
+     "explain": "5 : 10 = 0,5 = 50 %."
+    },
+    {
+     "type": "gap",
+     "q": "3 von 100 sind ___ %.",
+     "a": [
+      "3",
+      "3,00",
+      "3,00 %",
+      "3,00%",
+      "3,00 €",
+      "3,00€",
+      "3,0",
+      "3,0 %",
+      "3,0%",
+      "3,0 €",
+      "3,0€",
+      "3 %",
+      "3%",
+      "3 €",
+      "3€"
+     ],
+     "hint": "Prozent heißt „von Hundert“.",
+     "explain": "3/100 = 3 %."
+    },
+    {
+     "type": "gap",
+     "q": "15 von 60 sind ___ %.",
+     "a": [
+      "25",
+      "25 %",
+      "25%",
+      "25 €",
+      "25€",
+      "25,00",
+      "25,00 %",
+      "25,00%",
+      "25,00 €",
+      "25,00€",
+      "25,0",
+      "25,0 %",
+      "25,0%",
+      "25,0 €",
+      "25,0€"
+     ],
+     "hint": "15 : 60 = ?",
+     "explain": "15 : 60 = 0,25 = 25 %."
+    },
+    {
+     "type": "gap",
+     "q": "8 € von 40 € sind ___ %.",
+     "a": [
+      "20",
+      "20 %",
+      "20%",
+      "20 €",
+      "20€",
+      "20,00",
+      "20,00 %",
+      "20,00%",
+      "20,00 €",
+      "20,00€",
+      "20,0",
+      "20,0 %",
+      "20,0%",
+      "20,0 €",
+      "20,0€"
+     ],
+     "hint": "8 : 40 = ?",
+     "explain": "8 : 40 = 0,2 = 20 %."
+    },
+    {
+     "type": "choice",
+     "q": "Mit welcher Formel berechnet man den Prozentsatz?",
+     "options": [
+      "p % = W : G",
+      "p % = G : W",
+      "p % = W · G"
+     ],
+     "a": 0,
+     "hint": "Teil durch Ganzes.",
+     "explain": "p % = W : G, z. B. 15 : 60 = 0,25 = 25 %."
+    },
+    {
+     "type": "truefalse",
+     "q": "12 von 24 Lernenden sind 50 %.",
+     "a": true,
+     "hint": "Die Hälfte der Klasse.",
+     "explain": "Richtig: 12 : 24 = 0,5 = 50 %."
+    },
+    {
+     "type": "gap",
+     "q": "18 von 20 Aufgaben richtig sind ___ %.",
+     "a": [
+      "90",
+      "90 %",
+      "90%",
+      "90 €",
+      "90€",
+      "90,00",
+      "90,00 %",
+      "90,00%",
+      "90,00 €",
+      "90,00€",
+      "90,0",
+      "90,0 %",
+      "90,0%",
+      "90,0 €",
+      "90,0€"
+     ],
+     "hint": "18 : 20 = ?",
+     "explain": "18 : 20 = 0,9 = 90 %."
+    }
+   ],
+   "standard": [
+    {
+     "type": "gap",
+     "q": "21 von 28 Lernenden kommen mit dem Bus. Das sind ___ %.",
+     "a": [
+      "75",
+      "75 %",
+      "75%",
+      "75 €",
+      "75€",
+      "75,00",
+      "75,00 %",
+      "75,00%",
+      "75,00 €",
+      "75,00€",
+      "75,0",
+      "75,0 %",
+      "75,0%",
+      "75,0 €",
+      "75,0€"
+     ],
+     "hint": "21 : 28 = ?",
+     "explain": "21 : 28 = 0,75 = 75 %."
+    },
+    {
+     "type": "gap",
+     "q": "Von 250 Bewerbungen werden 40 angenommen. Das sind ___ %.",
+     "a": [
+      "16",
+      "16,00",
+      "16,00 %",
+      "16,00%",
+      "16,00 €",
+      "16,00€",
+      "16,0",
+      "16,0 %",
+      "16,0%",
+      "16,0 €",
+      "16,0€",
+      "16 %",
+      "16%",
+      "16 €",
+      "16€"
+     ],
+     "hint": "40 : 250 = ?",
+     "explain": "40 : 250 = 0,16 = 16 %."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Preis von 80 € wird um 12 € gesenkt. Das ist eine Senkung um ___ %.",
+     "a": [
+      "15",
+      "15 %",
+      "15%",
+      "15 €",
+      "15€",
+      "15,00",
+      "15,00 %",
+      "15,00%",
+      "15,00 €",
+      "15,00€",
+      "15,0",
+      "15,0 %",
+      "15,0%",
+      "15,0 €",
+      "15,0€"
+     ],
+     "hint": "Grundwert ist der alte Preis.",
+     "explain": "12 : 80 = 0,15 = 15 %."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Lohn steigt von 2400 € auf 2520 €. Das ist eine Erhöhung um ___ %.",
+     "a": [
+      "5",
+      "5,00",
+      "5,00 %",
+      "5,00%",
+      "5,00 €",
+      "5,00€",
+      "5 %",
+      "5%",
+      "5 €",
+      "5€",
+      "5,0",
+      "5,0 %",
+      "5,0%",
+      "5,0 €",
+      "5,0€"
+     ],
+     "hint": "Erst die Erhöhung in € berechnen.",
+     "explain": "Erhöhung 120 €; 120 : 2400 = 0,05 = 5 %."
+    },
+    {
+     "type": "choice",
+     "q": "Jemand erreicht 33 von 44 Punkten. Wie viel Prozent sind das?",
+     "options": [
+      "75 %",
+      "33 %",
+      "11 %"
+     ],
+     "a": 0,
+     "hint": "33 : 44 = ?",
+     "explain": "33 : 44 = 0,75 = 75 %."
+    },
+    {
+     "type": "truefalse",
+     "q": "9 von 12 sind mehr als 70 %.",
+     "a": true,
+     "hint": "9 : 12 = ?",
+     "explain": "Richtig: 9 : 12 = 0,75 = 75 %."
+    },
+    {
+     "type": "sort",
+     "q": "Sortiere nach dem Anteil: vom kleinsten zum größten.",
+     "items": [
+      "3 von 20",
+      "4 von 25",
+      "9 von 50",
+      "1 von 5"
+     ],
+     "hint": "Rechne alles in Prozent um.",
+     "explain": "15 % < 16 % < 18 % < 20 %."
+    }
+   ],
+   "profi": [
+    {
+     "type": "gap",
+     "q": "Ein Fahrrad kostete 640 €, jetzt 560 €. Der Preis sank um ___ %.",
+     "a": [
+      "12,5",
+      "12,50",
+      "12,50 %",
+      "12,50%",
+      "12,50 €",
+      "12,50€",
+      "12,5 %",
+      "12,5%",
+      "12,5 €",
+      "12,5€"
+     ],
+     "hint": "Senkung in € durch den ALTEN Preis.",
+     "explain": "80 € : 640 € = 0,125 = 12,5 %."
+    },
+    {
+     "type": "gap",
+     "q": "Eine Miete steigt von 750 € auf 795 €. Das ist eine Erhöhung um ___ %.",
+     "a": [
+      "6",
+      "6,00",
+      "6,00 %",
+      "6,00%",
+      "6,00 €",
+      "6,00€",
+      "6,0",
+      "6,0 %",
+      "6,0%",
+      "6,0 €",
+      "6,0€",
+      "6 %",
+      "6%",
+      "6 €",
+      "6€"
+     ],
+     "hint": "Erhöhung in € durch die alte Miete.",
+     "explain": "45 € : 750 € = 0,06 = 6 %."
+    },
+    {
+     "type": "gap",
+     "q": "Von 1200 Befragten sagen 534 „ja“. Das sind ___ %.",
+     "a": [
+      "44,5",
+      "44,5 %",
+      "44,5%",
+      "44,5 €",
+      "44,5€",
+      "44,50",
+      "44,50 %",
+      "44,50%",
+      "44,50 €",
+      "44,50€"
+     ],
+     "hint": "534 : 1200 = ?",
+     "explain": "534 : 1200 = 0,445 = 44,5 %."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Betrieb hatte 85 Azubis, jetzt sind es 102. Die Zahl stieg um ___ %.",
+     "a": [
+      "20",
+      "20 %",
+      "20%",
+      "20 €",
+      "20€",
+      "20,00",
+      "20,00 %",
+      "20,00%",
+      "20,00 €",
+      "20,00€",
+      "20,0",
+      "20,0 %",
+      "20,0%",
+      "20,0 €",
+      "20,0€"
+     ],
+     "hint": "Zunahme durch den alten Wert.",
+     "explain": "17 : 85 = 0,2 = 20 %."
+    },
+    {
+     "type": "choice",
+     "q": "Ein Preis steigt von 50 € auf 60 € und sinkt danach wieder auf 50 €. Um wie viel Prozent sank er?",
+     "options": [
+      "um etwa 16,7 %",
+      "um 20 %",
+      "um 10 %"
+     ],
+     "a": 0,
+     "hint": "Beim Senken ist 60 € der Grundwert.",
+     "explain": "10 € : 60 € ≈ 0,167 = 16,7 %. Die Erhöhung vorher waren 20 % (von 50 €)."
+    },
+    {
+     "type": "truefalse",
+     "q": "Steigt ein Wert von 40 auf 100, so ist das eine Erhöhung um 150 %.",
+     "a": true,
+     "hint": "Zunahme 60, Grundwert 40.",
+     "explain": "Richtig: 60 : 40 = 1,5 = 150 %."
+    },
+    {
+     "type": "gap",
+     "q": "Statt 7,5 Stunden schläft jemand nur 6 Stunden. Das sind ___ % weniger.",
+     "a": [
+      "20",
+      "20 %",
+      "20%",
+      "20 €",
+      "20€",
+      "20,00",
+      "20,00 %",
+      "20,00%",
+      "20,00 €",
+      "20,00€",
+      "20,0",
+      "20,0 %",
+      "20,0%",
+      "20,0 €",
+      "20,0€"
+     ],
+     "hint": "Abnahme durch den ursprünglichen Wert.",
+     "explain": "1,5 h : 7,5 h = 0,2 = 20 %."
+    }
+   ]
+  },
+  {
+   "id": "veraendern",
+   "icon": "🏷️",
+   "title": "Erhöhen & Vermindern",
+   "sub": "Rabatt, Mehrwertsteuer, Skonto, Wachstumsfaktor",
+   "basis": [
+    {
+     "type": "gap",
+     "q": "Ein T-Shirt kostet 20 €. Mit 10 % Rabatt kostet es ___ €.",
+     "a": [
+      "18",
+      "18,0",
+      "18,0 %",
+      "18,0%",
+      "18,0 €",
+      "18,0€",
+      "18 %",
+      "18%",
+      "18 €",
+      "18€",
+      "18,00",
+      "18,00 %",
+      "18,00%",
+      "18,00 €",
+      "18,00€"
+     ],
+     "hint": "10 % von 20 € abziehen.",
+     "explain": "20 € − 2 € = 18 €."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Preis von 50 € steigt um 10 %. Der neue Preis ist ___ €.",
+     "a": [
+      "55",
+      "55,00",
+      "55,00 %",
+      "55,00%",
+      "55,00 €",
+      "55,00€",
+      "55,0",
+      "55,0 %",
+      "55,0%",
+      "55,0 €",
+      "55,0€",
+      "55 %",
+      "55%",
+      "55 €",
+      "55€"
+     ],
+     "hint": "10 % von 50 € dazurechnen.",
+     "explain": "50 € + 5 € = 55 €."
+    },
+    {
+     "type": "choice",
+     "q": "Ein Preis wird um 20 % gesenkt. Mit welchem Faktor rechnet man?",
+     "options": [
+      "0,8",
+      "1,2",
+      "0,2"
+     ],
+     "a": 0,
+     "hint": "Es bleiben 100 % − 20 %.",
+     "explain": "80 % bleiben übrig: Faktor 0,8."
+    },
+    {
+     "type": "choice",
+     "q": "Ein Preis steigt um 5 %. Mit welchem Faktor rechnet man?",
+     "options": [
+      "1,05",
+      "0,95",
+      "1,5"
+     ],
+     "a": 0,
+     "hint": "100 % + 5 %.",
+     "explain": "105 % = Faktor 1,05."
+    },
+    {
+     "type": "truefalse",
+     "q": "Nach 25 % Rabatt zahlt man noch 75 % des Preises.",
+     "a": true,
+     "hint": "100 % − 25 %.",
+     "explain": "Richtig: 100 % − 25 % = 75 %."
+    },
+    {
+     "type": "gap",
+     "q": "Eine Jacke kostet 80 €, im Sale gibt es 50 % Rabatt. Sie kostet dann ___ €.",
+     "a": [
+      "40",
+      "40 %",
+      "40%",
+      "40 €",
+      "40€",
+      "40,0",
+      "40,0 %",
+      "40,0%",
+      "40,0 €",
+      "40,0€",
+      "40,00",
+      "40,00 %",
+      "40,00%",
+      "40,00 €",
+      "40,00€"
+     ],
+     "hint": "Die Hälfte abziehen.",
+     "explain": "80 € · 0,5 = 40 €."
+    },
+    {
+     "type": "gap",
+     "q": "Nettopreis 100 €, dazu 19 % Mehrwertsteuer. Der Bruttopreis ist ___ €.",
+     "a": [
+      "119",
+      "119,0",
+      "119,0 %",
+      "119,0%",
+      "119,0 €",
+      "119,0€",
+      "119 %",
+      "119%",
+      "119 €",
+      "119€",
+      "119,00",
+      "119,00 %",
+      "119,00%",
+      "119,00 €",
+      "119,00€"
+     ],
+     "hint": "19 % von 100 € dazurechnen.",
+     "explain": "100 € + 19 € = 119 €."
+    }
+   ],
+   "standard": [
+    {
+     "type": "gap",
+     "q": "Ein Laptop kostet 650 €. Bei 15 % Rabatt zahlt man ___ €.",
+     "a": [
+      "552,50",
+      "552,50 %",
+      "552,50%",
+      "552,50 €",
+      "552,50€",
+      "552,5",
+      "552,5 %",
+      "552,5%",
+      "552,5 €",
+      "552,5€"
+     ],
+     "hint": "Faktor 0,85.",
+     "explain": "650 € · 0,85 = 552,50 €."
+    },
+    {
+     "type": "gap",
+     "q": "Nettopreis 240 €, dazu 19 % Mehrwertsteuer. Der Bruttopreis ist ___ €.",
+     "a": [
+      "285,60",
+      "285,6",
+      "285,6 %",
+      "285,6%",
+      "285,6 €",
+      "285,6€",
+      "285,60 %",
+      "285,60%",
+      "285,60 €",
+      "285,60€"
+     ],
+     "hint": "Faktor 1,19.",
+     "explain": "240 € · 1,19 = 285,60 €."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Lohn von 2200 € steigt um 3 %. Der neue Lohn ist ___ €.",
+     "a": [
+      "2266",
+      "2266,00",
+      "2266,00 %",
+      "2266,00%",
+      "2266,00 €",
+      "2266,00€",
+      "2266 %",
+      "2266%",
+      "2266 €",
+      "2266€",
+      "2266,0",
+      "2266,0 %",
+      "2266,0%",
+      "2266,0 €",
+      "2266,0€",
+      "2.266"
+     ],
+     "hint": "Faktor 1,03.",
+     "explain": "2200 € · 1,03 = 2266 €."
+    },
+    {
+     "type": "gap",
+     "q": "Bei Barzahlung gibt es 2 % Skonto. Eine Rechnung über 1450 € kostet dann ___ €.",
+     "a": [
+      "1421",
+      "1421,0",
+      "1421,0 %",
+      "1421,0%",
+      "1421,0 €",
+      "1421,0€",
+      "1421 %",
+      "1421%",
+      "1421 €",
+      "1421€",
+      "1421,00",
+      "1421,00 %",
+      "1421,00%",
+      "1421,00 €",
+      "1421,00€",
+      "1.421"
+     ],
+     "hint": "Faktor 0,98.",
+     "explain": "1450 € · 0,98 = 1421 €."
+    },
+    {
+     "type": "choice",
+     "q": "Ein Preis sinkt um 30 %. Welche Rechnung liefert direkt den neuen Preis?",
+     "options": [
+      "alter Preis · 0,7",
+      "alter Preis · 0,3",
+      "alter Preis : 0,7"
+     ],
+     "a": 0,
+     "hint": "Wie viel Prozent bleiben übrig?",
+     "explain": "Es bleiben 70 %: alter Preis · 0,7."
+    },
+    {
+     "type": "truefalse",
+     "q": "Der Faktor 1,19 bedeutet eine Erhöhung um 19 %.",
+     "a": true,
+     "hint": "1,19 = 119 %.",
+     "explain": "Richtig: 119 % = 100 % + 19 %."
+    },
+    {
+     "type": "sort",
+     "q": "Ein Rad für 420 € wird um 15 % reduziert. Bringe die Schritte in die richtige Reihenfolge.",
+     "items": [
+      "Prozentsatz der Senkung erkennen: 15 %",
+      "Faktor bestimmen: 100 % − 15 % = 85 % = 0,85",
+      "Rechnen: 420 € · 0,85 = 357 €",
+      "Antwort: Das Rad kostet jetzt 357 €."
+     ],
+     "hint": "Erst den Faktor, dann rechnen.",
+     "explain": "Prozentsatz → Faktor → Rechnung → Antwortsatz."
+    }
+   ],
+   "profi": [
+    {
+     "type": "gap",
+     "q": "Ein Bruttopreis beträgt 357 € (inklusive 19 % Mehrwertsteuer). Der Nettopreis ist ___ €.",
+     "a": [
+      "300",
+      "300,0",
+      "300,0 %",
+      "300,0%",
+      "300,0 €",
+      "300,0€",
+      "300,00",
+      "300,00 %",
+      "300,00%",
+      "300,00 €",
+      "300,00€",
+      "300 %",
+      "300%",
+      "300 €",
+      "300€"
+     ],
+     "hint": "357 € sind 119 %.",
+     "explain": "357 € : 1,19 = 300 €."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Preis von 200 € steigt um 10 % und sinkt danach um 10 %. Er beträgt dann ___ €.",
+     "a": [
+      "198",
+      "198,00",
+      "198,00 %",
+      "198,00%",
+      "198,00 €",
+      "198,00€",
+      "198,0",
+      "198,0 %",
+      "198,0%",
+      "198,0 €",
+      "198,0€",
+      "198 %",
+      "198%",
+      "198 €",
+      "198€"
+     ],
+     "hint": "Zweimal mit Faktoren rechnen.",
+     "explain": "200 € · 1,1 · 0,9 = 198 € – nicht wieder 200 €!"
+    },
+    {
+     "type": "gap",
+     "q": "Ein Guthaben von 5000 € wächst zwei Jahre lang um je 2 %. Danach sind es ___ €.",
+     "a": [
+      "5202",
+      "5202 %",
+      "5202%",
+      "5202 €",
+      "5202€",
+      "5202,00",
+      "5202,00 %",
+      "5202,00%",
+      "5202,00 €",
+      "5202,00€",
+      "5202,0",
+      "5202,0 %",
+      "5202,0%",
+      "5202,0 €",
+      "5202,0€",
+      "5.202"
+     ],
+     "hint": "Zweimal mit 1,02 malnehmen.",
+     "explain": "5000 € · 1,02 · 1,02 = 5202 €."
+    },
+    {
+     "type": "choice",
+     "q": "Ein Preis steigt zuerst um 20 % und dann um 10 %. Um wie viel Prozent ist er insgesamt gestiegen?",
+     "options": [
+      "32 %",
+      "30 %",
+      "22 %"
+     ],
+     "a": 0,
+     "hint": "Faktoren multiplizieren, nicht Prozente addieren.",
+     "explain": "1,2 · 1,1 = 1,32, also insgesamt 32 %."
+    },
+    {
+     "type": "truefalse",
+     "q": "20 % Rabatt und danach noch 10 % Rabatt auf den reduzierten Preis ergeben zusammen 30 % Rabatt.",
+     "a": false,
+     "hint": "0,8 · 0,9 = ?",
+     "explain": "Falsch: 0,8 · 0,9 = 0,72 – man spart insgesamt 28 %."
+    },
+    {
+     "type": "gap",
+     "q": "Ein Auto verliert im ersten Jahr 15 % an Wert. Neu kostet es 24 000 €. Nach einem Jahr ist es noch ___ € wert.",
+     "a": [
+      "20400",
+      "20400 %",
+      "20400%",
+      "20400 €",
+      "20400€",
+      "20400,0",
+      "20400,0 %",
+      "20400,0%",
+      "20400,0 €",
+      "20400,0€",
+      "20400,00",
+      "20400,00 %",
+      "20400,00%",
+      "20400,00 €",
+      "20400,00€",
+      "20.400"
+     ],
+     "hint": "Faktor 0,85.",
+     "explain": "24 000 € · 0,85 = 20 400 €."
+    },
+    {
+     "type": "gap",
+     "q": "Nach einer Preissenkung um 12 % kostet ein Sofa 704 €. Vorher kostete es ___ €.",
+     "a": [
+      "800",
+      "800,00",
+      "800,00 %",
+      "800,00%",
+      "800,00 €",
+      "800,00€",
+      "800,0",
+      "800,0 %",
+      "800,0%",
+      "800,0 €",
+      "800,0€",
+      "800 %",
+      "800%",
+      "800 €",
+      "800€"
+     ],
+     "hint": "704 € sind 88 % des alten Preises.",
+     "explain": "704 € : 0,88 = 800 €."
+    }
+   ]
+  }
+ ],
+ "cheatsheet": [
+  {
+   "title": "Die drei Grundgrößen",
+   "rows": [
+    [
+     "Grundwert G",
+     "das Ganze, immer 100 % (z. B. der alte Preis)"
+    ],
+    [
+     "Prozentwert W",
+     "der Anteil vom Ganzen (in €, kg, Stück …)"
+    ],
+    [
+     "Prozentsatz p %",
+     "der Anteil in Prozent; 1 % = 1/100"
+    ]
+   ]
+  },
+  {
+   "title": "Die drei Formeln",
+   "rows": [
+    [
+     "Prozentwert",
+     "W = G · p %   (z. B. 20 % von 80 € = 80 € · 0,20 = 16 €)"
+    ],
+    [
+     "Grundwert",
+     "G = W : p %   (z. B. 16 € : 0,20 = 80 €)"
+    ],
+    [
+     "Prozentsatz",
+     "p % = W : G   (z. B. 16 € : 80 € = 0,20 = 20 %)"
+    ]
+   ]
+  },
+  {
+   "title": "Mit dem Dreisatz geht’s auch",
+   "rows": [
+    [
+     "Ansatz",
+     "40 % ≙ 18 €"
+    ],
+    [
+     "Schluss auf 1 %",
+     "1 % ≙ 18 € : 40 = 0,45 €"
+    ],
+    [
+     "Schluss auf 100 %",
+     "100 % ≙ 0,45 € · 100 = 45 €"
+    ]
+   ]
+  },
+  {
+   "title": "Umrechnen",
+   "rows": [
+    [
+     "Prozent → Dezimalzahl",
+     "durch 100: 12,5 % = 0,125"
+    ],
+    [
+     "Dezimalzahl → Prozent",
+     "mal 100: 0,08 = 8 %"
+    ],
+    [
+     "Wichtige Brüche",
+     "1/2 = 50 % · 1/4 = 25 % · 3/4 = 75 % · 1/5 = 20 % · 1/8 = 12,5 % · 1/3 ≈ 33,3 %"
+    ]
+   ]
+  },
+  {
+   "title": "Erhöhen & Vermindern (Faktor)",
+   "rows": [
+    [
+     "Erhöhung um p %",
+     "neuer Wert = alter Wert · (1 + p/100), z. B. +19 % MwSt. → · 1,19"
+    ],
+    [
+     "Senkung um p %",
+     "neuer Wert = alter Wert · (1 − p/100), z. B. 15 % Rabatt → · 0,85"
+    ],
+    [
+     "Zurückrechnen",
+     "alter Wert = neuer Wert : Faktor (z. B. netto = brutto : 1,19)"
+    ],
+    [
+     "Mehrere Schritte",
+     "Faktoren multiplizieren: +20 % und +10 % → 1,2 · 1,1 = 1,32"
+    ]
+   ]
+  },
+  {
+   "title": "Häufige Fehler",
+   "rows": [
+    [
+     "Falscher Grundwert",
+     "Bei Zu- und Abnahme ist immer der ALTE Wert 100 %"
+    ],
+    [
+     "Prozente addiert",
+     "+10 % und −10 % ergeben NICHT wieder den Ausgangswert"
+    ],
+    [
+     "Netto falsch berechnet",
+     "Brutto : 1,19 – nicht 19 % vom Bruttopreis abziehen"
+    ]
+   ]
+  }
+ ],
+ "wrongMsgs": [
+  "Knapp daneben – schau dir den Tipp an!",
+  "Fast! Versuch’s noch einmal.",
+  "Kein Problem – Fehler sind zum Lernen da.",
+  "Nicht ganz. Du schaffst das!",
+  "Noch nicht – lies die Aufgabe nochmal genau."
+ ],
+ "rightMsgs": [
+  "Richtig! 🎉",
+  "Stark! 💪",
+  "Genau so! ✅",
+  "Super gemacht! ⭐",
+  "Volltreffer! 🎯"
+ ],
+ "levelNames": [
+  "Prozent-Neuling",
+  "Anteils-Entdecker:in",
+  "Rabatt-Rechner:in",
+  "Könner:in",
+  "Expert:in",
+  "Meister:in",
+  "Legende"
+ ]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#1d4ed8","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
