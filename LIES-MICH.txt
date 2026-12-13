@@ -1,0 +1,52 @@
+LERNGALAXIE-VORLAGE – deine eigene Lerngalaxie
+==============================================
+
+Das ist eine komplette Kopie der Lerngalaxie mit über 20 fertigen Seiten (Stand: Dezember 2026):
+  🧰 Nützliches – Timer (auch als Mini-Timer auf anderen Seiten), Freiwilligen-Automat, Ideen-Board,
+                  Schreibwerkstatt, Arbeitsblatt-Werkstatt
+  🔐 Escape Rooms · 📚 Grammatik-Trainer
+  🇬🇧 Englisch-Werkzeuge – Listening Studio (Hörverstehen), Exit Ticket, Peer-Feedback, Talk Roulette …
+  🏃 Sport-Seiten (Fitness-Test, Zirkeltraining, Turnierplaner …)
+Namen der Lernenden sind durch Fantasienamen ersetzt (Pixel, Turbo, Nugget …), die Lehrkraft heißt „Herr Muster“.
+
+SO WIRD SIE ZU DEINER (am einfachsten mit Claude)
+  1. Diese Zip-Datei in euren Ordner „Lernwelten“ legen – NICHT entpacken.
+  2. Neuen Chat bei Claude öffnen, die Zip hineinziehen und sagen:
+     „Hier ist meine Lerngalaxie-Vorlage. Mach daraus meine eigene Lerngalaxie:
+      Name ‚[z. B. Frau Kuhlmanns Lernwelt]‘, Fach [z. B. Holzbautechnik] –
+      nimm meine Übungsseite und meinen Escape Room aus der Fortbildung mit auf –
+      und stell sie auf meiner GitHub-Seite online.“
+     Euer Google-Script aus der Fortbildung (B2) übernimmt Claude automatisch – ihr müsst nichts neu einrichten.
+  3. Danach einfach weitersprechen, z. B.:
+     „Lösche alle Englisch-Räume.“ · „Benenne ‚Herr Muster‘ in ‚Frau Kuhlmann‘ um.“ ·
+     „Füge einen Reiter ‚Holzbau‘ hinzu.“ · „Bau mir stattdessen einen Escape Room zu Bremsanlagen.“
+
+WAS FUNKTIONIERT SOFORT – UND WAS ERST MIT GOOGLE-SCRIPT?
+  Sofort:  Übungsseiten, Grammatik-Trainer, Talk Roulette, Vokabel-Duell, Sport-Seiten,
+           Freiwilligen-Automat, Timer, Arbeitsblatt-Werkstatt (alles, was nur auf einem Gerät läuft).
+  Mit EINEM eigenen Google-Script (apps-script/lerngalaxie.gs – einmal einrichten, ca. 10 Min., Claude hilft):
+           Live-Ranking und Lehrkraft-Ansicht der Escape Rooms, Exit Ticket, Peer-Feedback, Schreibwerkstatt,
+           Word Fighters, Short Story Lab, das Ideen-Board (Pinnwand wie Padlet/TaskCards) und das Listening Studio.
+           Habt ihr das Script schon aus der Fortbildung (B2)? Dann einfach dieselbe Adresse weiterverwenden – fertig.
+  KI-Rückmeldung, KI-Karten und Listening Studio: brauchen zusätzlich einen eigenen KI-Schlüssel
+           im Script (ANTHROPIC_API_KEY, siehe Fortbildung, Teil C) – mit Tageslimit als Kostenbremse (AI_DAILY_LIMIT).
+  Optional: MP3-Dateien mit natürlichen Stimmen im Listening Studio – Script-Eigenschaft GOOGLE_TTS_KEY
+           (Anleitung direkt im Listening Studio unter „Natürliche Stimmen einrichten“). Ohne Schlüssel
+           liest das Gerät den Hörtext vor.
+
+Start-Passwort der Lehrkraft-Ansicht in ALLEN Räumen: lehrer   ·   Lehrercode zum Überspringen: SKIP
+(bitte gleich in der Lehrkraft-Ansicht unter „Einstellungen“ ändern – gilt dann sofort auf allen Geräten der Lernenden).
+
+Fragen? Claude fragen – oder Brian Jaeger.
+
+
+WICHTIG: GROSS- UND KLEINSCHREIBUNG
+  GitHub unterscheidet groß und klein. Deshalb gilt überall:
+  - Jede Seite heißt  index.html  – alles klein (nicht Index.html).
+  - Ordner- und Dateinamen klein, ohne Leerzeichen und Umlaute (z. B.  if-clauses/  statt  If Clauses/ ).
+  - Eure Adresse ist immer klein:  https://benutzername.github.io
+  - Im Google-Script-Editor heißt die Datei  Code.gs  – so lassen, nur den Inhalt ersetzen.
+  Am einfachsten: Claude legt alles selbst an. Müsst ihr doch etwas abtippen, genau so wie gezeigt.
+  Seite zeigt „404“? Fast immer ein Großbuchstabe – Screenshot an Claude.
+
+Tipp: Vor jedem Löschen (Namen, Klassen, Karten …) fragen die Seiten kurz nach – nichts verschwindet aus Versehen.
