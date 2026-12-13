@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Übungsseite Rhetorische Stilmittel (Deutsch, Klasse 12). Alle Inhalte stehen im Block CONFIG. -->
+<title>Rhetorische Stilmittel · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#9f1239;--acc2:#7f0f2e;--accSoft:#fdecef;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:210px;max-width:100%;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}.cheat td:first-child{font-weight:700;white-space:nowrap}.cheat td:last-child{font-style:italic;color:var(--mut)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "uebungsseite-rhetorische-stilmittel-klasse12",
+  subject: "Deutsch · Klasse 12",
+  title: "Rhetorische Stilmittel",
+  intro: "Erkennen, benennen, deuten: Trainiere die wichtigsten Stilmittel für Gedicht-, Drama- und Redeanalyse – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Rhetorik-Training",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Stilmittel sicher erkennen",           xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Feinere Unterscheidungen & Wirkung",   xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Klassiker-Zitate & Funktion deuten",   xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"wiederholung", icon:"🔁", title:"Wiederholung & Satzbau", sub:"Anapher · Parallelismus · Chiasmus · Asyndeton …",
+      basis:[
+        {type:"choice", q:"„Wir wollen Frieden. Wir wollen Freiheit. Wir wollen Zukunft.“ – Welches Stilmittel liegt vor?", options:["Anapher","Epipher","Chiasmus"], a:0, hint:"Schau auf den Anfang jedes Satzes.", explain:"Anapher: Wiederholung desselben Wortes / derselben Wortgruppe am Anfang aufeinanderfolgender Sätze oder Verse."},
+        {type:"choice", q:"„Milch macht müde Männer munter.“ – Welches Stilmittel liegt vor?", options:["Alliteration","Klimax","Ellipse"], a:0, hint:"Hör auf die Anfangslaute.", explain:"Alliteration: gleicher Anlaut mehrerer aufeinanderfolgender Wörter (hier „m“)."},
+        {type:"truefalse", q:"Bei einer Epipher wird ein Wort am Ende aufeinanderfolgender Sätze oder Verse wiederholt.", a:true, hint:"Epi- = „darauf, danach“ – Gegenstück zur Anapher.", explain:"Richtig: Die Epipher ist die Wiederholung am Ende, die Anapher am Anfang."},
+        {type:"choice", q:"„Heiß ist die Liebe, kalt ist der Schnee.“ – Welcher Satzbau liegt vor?", options:["Parallelismus","Chiasmus","Ellipse"], a:0, hint:"Vergleiche die Reihenfolge der Satzglieder in beiden Hälften.", explain:"Parallelismus: gleicher Satzbau (Adjektiv – Verb – Nomen | Adjektiv – Verb – Nomen). Inhaltlich steckt zusätzlich eine Antithese darin."},
+        {type:"gap", q:"Eine Reihung ohne verbindende Konjunktionen („Er kam, sah, siegte.“) nennt man ___.", a:["Asyndeton","Asyndese"], hint:"Griechisch „unverbunden“: A-syn-…", explain:"Asyndeton: Aufzählung ohne „und“, „oder“ usw. – wirkt knapp und schnell."},
+        {type:"truefalse", q:"„Und es wallet und siedet und brauset und zischt“ (Schiller, Der Taucher) ist ein Asyndeton.", a:false, hint:"Zähle die „und“.", explain:"Falsch: Hier wird jedes Glied mit „und“ verbunden – das ist ein Polysyndeton."},
+        {type:"truefalse", q:"Eine Klimax ist eine steigernde Reihung von Wörtern oder Satzteilen.", a:true, hint:"Griechisch klimax = Leiter.", explain:"Richtig: Die Klimax steigert sich Stufe für Stufe (z. B. „Er flüsterte, sprach, rief, schrie.“). Das Gegenteil ist die Antiklimax."},
+        {type:"choice", q:"„Groß war die Freude.“ – Was ist hier auffällig?", options:["Inversion","Parenthese","Asyndeton"], a:0, hint:"Normal wäre: „Die Freude war groß.“", explain:"Inversion: Umstellung der üblichen Wortfolge, um ein Wort (hier „groß“) zu betonen."}
+      ],
+      standard:[
+        {type:"choice", q:"„Die Kunst ist lang, und kurz ist unser Leben.“ (nach Goethe, Faust I) – Welches Stilmittel liegt vor?", options:["Chiasmus","Parallelismus","Anapher"], a:0, hint:"Zeichne die Stellung von „lang“ und „kurz“ über Kreuz nach.", explain:"Chiasmus: Überkreuzstellung (Nomen–Adjektiv | Adjektiv–Nomen). Der Gegensatz lang/kurz wird so besonders betont."},
+        {type:"truefalse", q:"„Der Mensch denkt, Gott lenkt.“ ist ein Chiasmus.", a:false, hint:"Vergleiche die Reihenfolge: Subjekt – Verb | Subjekt – Verb.", explain:"Falsch: Beide Hälften sind gleich gebaut – das ist ein Parallelismus (verbunden mit Antithese und Reim)."},
+        {type:"sort", q:"Bringe die Satzteile in die Reihenfolge einer Klimax.", items:["Er flüsterte,","er sprach,","er rief,","er schrie."], hint:"Von leise nach laut.", explain:"Klimax: Die Lautstärke steigert sich stufenweise."},
+        {type:"choice", q:"„Und es wallet und siedet und brauset und zischt“ (Schiller) – Welche Wirkung hat das Polysyndeton?", options:["Es erzeugt den Eindruck einer endlosen, sich auftürmenden Bewegung.","Es wirkt knapp, sachlich und nüchtern.","Es stellt zwei Gegensätze einander gegenüber."], a:0, hint:"Was bewirken die vielen „und“ für den Leserhythmus?", explain:"Das Polysyndeton reiht Glied an Glied – die Wassermassen scheinen nicht aufzuhören."},
+        {type:"gap", q:"Fehlen in einem Satz Wörter, die man leicht ergänzen kann („Je früher, desto besser.“), spricht man von einer ___.", a:["Ellipse"], hint:"Griechisch „Auslassung“.", explain:"Ellipse: Auslassung von Satzteilen – wirkt knapp, umgangssprachlich oder emotional."},
+        {type:"gap", q:"Ein Einschub in einen Satz („Er war – das wusste jeder – unschuldig.“) heißt ___.", a:["Parenthese"], hint:"Wie eine Klammer im Satz.", explain:"Parenthese: eingeschobener Satz oder Satzteil, oft zwischen Gedankenstrichen."},
+        {type:"choice", q:"„Alles rennet, rettet, flüchtet“ (Schiller, Das Lied von der Glocke) – Welches Stilmittel prägt die Stelle?", options:["Asyndeton","Polysyndeton","Chiasmus"], a:0, hint:"Gibt es Konjunktionen zwischen den Verben?", explain:"Asyndeton: Die Verben stehen unverbunden nebeneinander – das wirkt hektisch wie die Flucht vor dem Feuer."}
+      ],
+      profi:[
+        {type:"choice", q:"„Eng ist die Welt, und das Gehirn ist weit.“ (Schiller, Wallensteins Tod) – Welches Stilmittel liegt im Satzbau vor?", options:["Chiasmus","Parallelismus","Anapher"], a:0, hint:"Adjektiv – Nomen | Nomen – Adjektiv?", explain:"Chiasmus (eng–Welt | Gehirn–weit), zugleich Antithese von „eng“ und „weit“."},
+        {type:"choice", q:"„Ich will nicht, ich kann nicht, ich darf nicht.“ – Welche Kombination liegt vor?", options:["Anapher, Epipher und Trikolon","nur eine Anapher","Chiasmus und Polysyndeton"], a:0, hint:"Schau auf Anfang UND Ende jedes Glieds – und zähle die Glieder.", explain:"Anfang („ich“) und Ende („nicht“) werden wiederholt; drei Glieder = Trikolon. Anapher + Epipher zusammen heißt Symploke."},
+        {type:"gap", q:"Die Verbindung von Anapher und Epipher in denselben Sätzen nennt man ___.", a:["Symploke","Symploce"], hint:"Griechisch „Verflechtung“: Sym-…", explain:"Symploke: Wiederholung am Anfang und am Ende aufeinanderfolgender Sätze."},
+        {type:"gap", q:"„Das Wasser rauscht', das Wasser schwoll“ (Goethe, Der Fischer) – Stilmittel: ___", a:["Anapher","Anaphora"], hint:"Wo steht die Wiederholung?", explain:"Anapher: „Das Wasser“ steht am Anfang beider Satzglieder – das Wasser rückt bedrohlich in den Mittelpunkt."},
+        {type:"truefalse", q:"Ein Trikolon (dreigliedrige Reihung) kann zugleich ein Asyndeton sein.", a:true, hint:"Denk an „veni, vidi, vici“.", explain:"Richtig: „Ich kam, ich sah, ich siegte“ ist dreigliedrig und kommt ohne Konjunktion aus."},
+        {type:"sort", q:"Ordne die Glieder so, dass eine Klimax entsteht.", items:["Erst ignorieren sie dich,","dann lachen sie über dich,","dann bekämpfen sie dich,","dann gewinnst du."], hint:"Die Reaktionen werden immer stärker – der Schluss ist der Höhepunkt.", explain:"Klimax mit Anapher („dann …“): Die Steigerung läuft auf die Pointe zu."},
+        {type:"choice", q:"Was unterscheidet Chiasmus und Parallelismus grundsätzlich?", options:["Parallelismus: gleiche Abfolge (AB | AB); Chiasmus: gespiegelte Abfolge (AB | BA)","Der Chiasmus braucht immer einen Reim, der Parallelismus nicht.","Beide meinen dasselbe, nur aus verschiedenen Epochen."], a:0, hint:"Denk an das griechische Chi: X.", explain:"Beim Chiasmus werden die Satzglieder über Kreuz (wie ein X) angeordnet."}
+      ]},
+    { id:"bilder", icon:"🖼️", title:"Bildlichkeit", sub:"Metapher · Vergleich · Personifikation · Metonymie …",
+      basis:[
+        {type:"choice", q:"„Sie ist stark wie ein Löwe.“ – Welches Stilmittel liegt vor?", options:["Vergleich","Metapher","Personifikation"], a:0, hint:"Achte auf das kleine Wort „wie“.", explain:"Vergleich: zwei Bereiche werden mit „wie“ oder „als“ verknüpft."},
+        {type:"choice", q:"„Er hat ein Herz aus Stein.“ – Welches Stilmittel liegt vor?", options:["Metapher","Vergleich","Hyperbel"], a:0, hint:"Kein „wie“ – das Bild wird direkt übertragen.", explain:"Metapher: bildhafte Übertragung ohne Vergleichswort (Stein = Gefühllosigkeit)."},
+        {type:"choice", q:"„Der Wind flüstert in den Bäumen.“ – Welches Stilmittel liegt vor?", options:["Personifikation","Symbol","Synästhesie"], a:0, hint:"Kann Wind wirklich flüstern?", explain:"Personifikation: Nicht-Menschliches erhält menschliche Eigenschaften oder Handlungen."},
+        {type:"truefalse", q:"„Das Haus ist so alt wie ein Greis.“ ist eine Metapher.", a:false, hint:"Gibt es ein Vergleichswort?", explain:"Falsch: Wegen „wie“ handelt es sich um einen Vergleich."},
+        {type:"gap", q:"„Ich habe dir das schon tausendmal gesagt!“ – Die starke Übertreibung heißt ___.", a:["Hyperbel","Hyperbole"], hint:"Griechisch „Übermaß“: Hyper-…", explain:"Hyperbel: übertreibende Darstellung zur Verstärkung."},
+        {type:"choice", q:"Die Taube als Zeichen des Friedens ist ein …", options:["Symbol","Vergleich","Hyperbel"], a:0, hint:"Ein konkreter Gegenstand steht für eine Idee.", explain:"Symbol: ein konkretes, sinnlich fassbares Zeichen mit tieferer Bedeutung."},
+        {type:"truefalse", q:"Eine Personifikation ist eine besondere Form der Metapher.", a:true, hint:"Auch hier wird etwas übertragen.", explain:"Richtig: Bei der Personifikation werden menschliche Eigenschaften auf Nicht-Menschliches übertragen."}
+      ],
+      standard:[
+        {type:"choice", q:"„Das ganze Dorf feierte.“ – Welches Stilmittel liegt vor?", options:["Metonymie","Synästhesie","Allegorie"], a:0, hint:"Feiert das Dorf selbst – oder seine Bewohner?", explain:"Metonymie: Ersetzung durch einen Begriff aus einem sachlich nahen Bereich (Ort für Bewohner)."},
+        {type:"choice", q:"„Ein Dach über dem Kopf haben“ – Welches Stilmittel liegt vor?", options:["Synekdoche (pars pro toto)","Synästhesie","Allegorie"], a:0, hint:"Ein Teil steht für das Ganze.", explain:"Synekdoche / pars pro toto: Das Dach steht für das ganze Haus bzw. eine Wohnung."},
+        {type:"choice", q:"„schreiende Farben“ – Welches Stilmittel liegt vor?", options:["Synästhesie","Oxymoron","Vergleich"], a:0, hint:"Welche Sinne werden hier vermischt?", explain:"Synästhesie: Verknüpfung verschiedener Sinneseindrücke (Hören + Sehen)."},
+        {type:"gap", q:"Eine ausgeführte Bildgestaltung eines abstrakten Begriffs, z. B. Justitia mit Waage und Augenbinde für die Gerechtigkeit, heißt ___.", a:["Allegorie"], hint:"Griechisch „anders sagen“: Alle-…", explain:"Allegorie: abstrakter Begriff wird in einem ausgestalteten Bild bzw. einer Figur dargestellt."},
+        {type:"choice", q:"„Ich lese gerade Goethe.“ – Welches Stilmittel liegt vor?", options:["Metonymie","Personifikation","Hyperbel"], a:0, hint:"Liest man den Menschen – oder sein Werk?", explain:"Metonymie: Autor steht für sein Werk."},
+        {type:"truefalse", q:"Ein Symbol ist ein konkreter Gegenstand mit tieferer Bedeutung; eine Allegorie verbildlicht meist einen abstrakten Begriff durch eine Figur oder ein ausgeführtes Bild.", a:true, hint:"Taube vs. Justitia.", explain:"Richtig – das ist die gängige Unterscheidung."},
+        {type:"choice", q:"„Der Zahn der Zeit“ – Welches Stilmittel liegt vor?", options:["Metapher","Vergleich","Litotes"], a:0, hint:"Hat die Zeit wirklich Zähne?", explain:"Metapher (mit personifizierendem Zug): Die Zeit „nagt“ an den Dingen."}
+      ],
+      profi:[
+        {type:"choice", q:"„Es war, als hätt' der Himmel / Die Erde still geküsst“ (Eichendorff, Mondnacht) – Was liegt vor?", options:["Irrealer Vergleich mit Personifikation","Metapher mit Hyperbel","Allegorie mit Ironie"], a:0, hint:"„als hätt'“ – und wer küsst hier wen?", explain:"Irrealer Vergleich („als hätt'“) und Personifikation von Himmel und Erde – Bild für die Vereinigung von Himmel und Erde."},
+        {type:"choice", q:"„Er hat die Feder gegen das Schwert getauscht.“ – Welches Stilmittel liegt vor?", options:["Metonymie","Synästhesie","Personifikation"], a:0, hint:"Wofür stehen Feder und Schwert?", explain:"Metonymie: Feder steht für das Schreiben, Schwert für den Krieg – das Werkzeug ersetzt die Tätigkeit."},
+        {type:"choice", q:"„Berlin reagierte gelassen auf die Kritik.“ (Zeitungsmeldung) – Was ist gemeint?", options:["Metonymie: Hauptstadt steht für die Bundesregierung","Personifikation: Die Stadt bekommt Gefühle","Hyperbel: Alle Berliner sind gemeint"], a:0, hint:"Typisch für die Pressesprache.", explain:"Metonymie: Ort steht für die dort sitzende Institution."},
+        {type:"truefalse", q:"„Wir brauchen jede helfende Hand.“ enthält eine Synekdoche (pars pro toto).", a:true, hint:"Steht die Hand für mehr?", explain:"Richtig: Die Hand steht für den ganzen helfenden Menschen."},
+        {type:"gap", q:"Ein Bildbruch durch unpassend kombinierte Metaphern („Der Zahn der Zeit hat schon manche Träne getrocknet.“) heißt ___.", a:["Katachrese","Bildbruch"], hint:"Griechisch „Missbrauch“: Kata-…", explain:"Katachrese: unstimmige Vermischung von Bildbereichen – oft unfreiwillig komisch."},
+        {type:"choice", q:"In Heines Gedicht „Ein Fichtenbaum steht einsam“ träumt eine Fichte im kalten Norden von einer Palme im fernen Morgenland. Welche Deutung liegt nahe?", options:["Personifikation – Bild für Sehnsucht nach etwas Unerreichbarem","Vergleich – sachliche Naturbeschreibung","Hyperbel – Übertreibung der Kälte"], a:0, hint:"Können Bäume träumen? Was trennt die beiden?", explain:"Die personifizierten Bäume werden zum Bild unerfüllbarer Sehnsucht bzw. Liebe über eine unüberwindbare Distanz."},
+        {type:"truefalse", q:"„Die Zeit heilt alle Wunden.“ enthält eine Personifikation.", a:true, hint:"Wer handelt hier?", explain:"Richtig: Die Zeit wird wie eine heilende Person dargestellt; „Wunden“ ist zugleich Metapher für seelischen Schmerz."}
+      ]},
+    { id:"gedanken", icon:"⚖️", title:"Gegensatz, Ironie & Anrede", sub:"Antithese · Oxymoron · Ironie · rhetorische Frage …",
+      basis:[
+        {type:"choice", q:"Ein Redner fragt: „Wer soll das alles bezahlen?“ – und erwartet keine Antwort. Stilmittel?", options:["Rhetorische Frage","Ellipse","Apostrophe"], a:0, hint:"Die Antwort ist schon mitgedacht.", explain:"Rhetorische Frage: Scheinfrage, deren Antwort feststeht – sie lenkt die Zuhörer."},
+        {type:"choice", q:"„bittersüß“ – Welches Stilmittel liegt vor?", options:["Oxymoron","Pleonasmus","Litotes"], a:0, hint:"Zwei Begriffe, die sich eigentlich ausschließen.", explain:"Oxymoron: Verbindung zweier widersprüchlicher Begriffe zu einer Einheit."},
+        {type:"choice", q:"„Arm und Reich, Krieg und Frieden“ – Welches Stilmittel liegt vor?", options:["Antithese","Klimax","Chiasmus"], a:0, hint:"Gegensätze werden gegenübergestellt.", explain:"Antithese: Gegenüberstellung entgegengesetzter Begriffe oder Gedanken."},
+        {type:"truefalse", q:"Ironie meint oft das Gegenteil des wörtlich Gesagten.", a:true, hint:"„Na, das hast du ja toll gemacht!“", explain:"Richtig: Bei der Ironie weicht das Gemeinte (oft ins Gegenteil) vom Gesagten ab."},
+        {type:"gap", q:"„Er ist von uns gegangen“ statt „Er ist gestorben“ – die beschönigende Umschreibung heißt ___.", a:["Euphemismus"], hint:"Griechisch „schön reden“: Eu-…", explain:"Euphemismus: verhüllende, beschönigende Ausdrucksweise."},
+        {type:"choice", q:"„Das war gar nicht schlecht.“ (gemeint: sehr gut) – Welches Stilmittel liegt vor?", options:["Litotes","Hyperbel","Euphemismus"], a:0, hint:"Verneinung des Gegenteils.", explain:"Litotes: Hervorhebung durch Verneinung des Gegenteils („nicht schlecht“ = gut)."},
+        {type:"truefalse", q:"„Weißer Schimmel“ ist ein Oxymoron.", a:false, hint:"Ist ein Schimmel nicht immer weiß?", explain:"Falsch: Das ist ein Pleonasmus – das Adjektiv wiederholt, was im Nomen schon steckt."}
+      ],
+      standard:[
+        {type:"choice", q:"Nach einem Missgeschick sagt jemand: „Das hast du ja wieder großartig hinbekommen.“ Stilmittel?", options:["Ironie","Hyperbel","Litotes"], a:0, hint:"Gemeint ist das Gegenteil.", explain:"Ironie: Das Lob ist als Tadel gemeint."},
+        {type:"choice", q:"„Ich weiß, dass ich nichts weiß.“ – Welches Stilmittel liegt vor?", options:["Paradoxon","Oxymoron","Tautologie"], a:0, hint:"Eine ganze Aussage, die sich scheinbar selbst widerspricht.", explain:"Paradoxon: scheinbar widersinnige Aussage, die bei genauerem Nachdenken einen tieferen Sinn hat."},
+        {type:"gap", q:"„O Mond, du stiller Freund der Nacht …“ – Die feierliche Hinwendung an eine abwesende Person oder einen Gegenstand heißt ___.", a:["Apostrophe","Apostrophé"], hint:"Wie das Satzzeichen – aber mit -e am Ende.", explain:"Apostrophe: direkte Anrede an Abwesende, Dinge oder Naturerscheinungen."},
+        {type:"choice", q:"„Er ist klug – nein, geradezu genial.“ – Welches Stilmittel liegt vor?", options:["Correctio","Ellipse","Antithese"], a:0, hint:"Der Sprecher verbessert sich selbst.", explain:"Correctio: Ein Ausdruck wird zurückgenommen und durch einen treffenderen (meist stärkeren) ersetzt."},
+        {type:"truefalse", q:"„Sicher ist sicher.“ ist eine Tautologie.", a:true, hint:"Wird etwas Neues gesagt?", explain:"Richtig: Tautologie – dasselbe wird mit denselben (oder gleichbedeutenden) Wörtern wiederholt."},
+        {type:"choice", q:"Ein neu gebildetes Wort wie „Wutbürger“ (2010 Wort des Jahres) ist ein …", options:["Neologismus","Euphemismus","Pleonasmus"], a:0, hint:"Griechisch neos = neu.", explain:"Neologismus: Wortneuschöpfung."},
+        {type:"choice", q:"Was unterscheidet Oxymoron und Paradoxon?", options:["Oxymoron: zwei widersprüchliche Begriffe eng verbunden; Paradoxon: scheinbar widersinnige ganze Aussage","Beide sind genau dasselbe.","Ein Paradoxon besteht immer aus genau zwei Wörtern."], a:0, hint:"„bittersüß“ vs. „Ich weiß, dass ich nichts weiß.“", explain:"Das Oxymoron ist eine Wortverbindung, das Paradoxon eine Aussage bzw. ein Gedanke."}
+      ],
+      profi:[
+        {type:"choice", q:"In Shakespeares „Julius Caesar“ (Übers. Schlegel) wiederholt Mark Anton in seiner Leichenrede immer wieder: „Und Brutus ist ein ehrenwerter Mann.“ Welche Funktion hat das?", options:["Durch die Wiederholung wird die Aussage ironisch und untergräbt Brutus' Ansehen.","Mark Anton lobt Brutus aufrichtig.","Die Wiederholung dient nur dem Versmaß."], a:0, hint:"Was erzählt Mark Anton zwischen den Wiederholungen über Caesar?", explain:"Weil Mark Anton zugleich Caesars Verdienste aufzählt, kippt das „Lob“ in Ironie – die Menge wendet sich gegen Brutus."},
+        {type:"choice", q:"Ein Unternehmen teilt mit, es werde „Mitarbeiter freisetzen“. Stilmittel und Funktion?", options:["Euphemismus – verschleiert Entlassungen","Hyperbel – dramatisiert die Lage","Litotes – untertreibt durch Verneinung"], a:0, hint:"Wie klingt „freisetzen“ im Vergleich zu „entlassen“?", explain:"Euphemismus: Die unangenehme Sache wird sprachlich beschönigt."},
+        {type:"choice", q:"„Wollen wir wirklich tatenlos zusehen, wie unsere Stadt verfällt?“ – Welche Funktion hat die rhetorische Frage in einer Rede?", options:["Sie legt die gewünschte Antwort nahe und schafft Zustimmung.","Sie bittet ernsthaft um Information.","Sie schwächt die eigene Position ab."], a:0, hint:"Welche Antwort ist „erlaubt“?", explain:"Die rhetorische Frage bezieht das Publikum ein und lenkt es auf die Position des Redners."},
+        {type:"truefalse", q:"„beredtes Schweigen“ ist ein Oxymoron.", a:true, hint:"Kann Schweigen reden?", explain:"Richtig: „beredt“ und „Schweigen“ widersprechen sich – zusammen drücken sie aus, dass Schweigen viel aussagen kann."},
+        {type:"truefalse", q:"Eine Litotes kann je nach Zusammenhang abschwächend oder verstärkend wirken.", a:true, hint:"„nicht unbedeutend“ – eher klein oder eher groß?", explain:"Richtig: „nicht unbedeutend“ heißt meist „recht bedeutend“ – die vorsichtige Form kann bescheiden oder gerade nachdrücklich wirken."},
+        {type:"gap", q:"Ein Ausdruck wird zurückgenommen und durch einen treffenderen ersetzt („Ich bitte – nein, ich fordere!“). Stilmittel: ___", a:["Correctio","Korrektur","Epanorthose"], hint:"Lateinisch „Berichtigung“.", explain:"Correctio (auch Epanorthose): Die Selbstkorrektur steigert die Aussage."},
+        {type:"choice", q:"„Doppelt gemoppelt“: „runde Kugel“, „alter Greis“ – wie heißt das Stilmittel?", options:["Pleonasmus","Tautologie","Oxymoron"], a:0, hint:"Das Adjektiv sagt, was im Nomen schon steckt.", explain:"Pleonasmus: überflüssiger Zusatz mit gleicher Bedeutung (Abgrenzung: Tautologie = Wiederholung gleichrangiger Begriffe, z. B. „nie und nimmer“)."}
+      ]},
+    { id:"analyse", icon:"🎙️", title:"Wirkung & Redeanalyse", sub:"Funktion deuten · Ethos, Pathos, Logos",
+      basis:[
+        {type:"truefalse", q:"In einer Analyse reicht es, die Stilmittel zu benennen.", a:false, hint:"Was erwartet die Lehrkraft nach dem Fachbegriff?", explain:"Falsch: Erst Benennen + Beleg + Wirkung/Funktion ergibt eine vollständige Analyse."},
+        {type:"choice", q:"Welche Wirkung haben Anaphern in politischen Reden häufig?", options:["Sie wirken eindringlich und einprägsam.","Sie machen den Text sachlicher.","Sie verschleiern die Aussage."], a:0, hint:"Was bleibt nach einer Rede im Ohr?", explain:"Die Wiederholung hämmert die Kernbotschaft ein und schafft Rhythmus."},
+        {type:"choice", q:"Wozu dient eine Hyperbel meistens?", options:["Zur Verstärkung oder Dramatisierung","Zur Abschwächung","Zur sachlichen Präzisierung"], a:0, hint:"Übertreibung …", explain:"Die Hyperbel verstärkt Aussagen und Gefühle."},
+        {type:"truefalse", q:"Eine rhetorische Frage erwartet keine echte Antwort.", a:true, hint:"Sie ist eine Scheinfrage.", explain:"Richtig: Die Antwort ist bereits vorgegeben."},
+        {type:"choice", q:"Warum nutzt die Werbung so gern Alliterationen?", options:["Der gleiche Anlaut macht Slogans klangvoll und einprägsam.","Sie machen Aussagen besonders differenziert.","Sie verbergen den Produktnamen."], a:0, hint:"Klang!", explain:"Alliterationen bleiben leicht im Gedächtnis."},
+        {type:"choice", q:"Ein Redner sagt ständig „wir“ statt „ich“ oder „ihr“. Was bewirkt das?", options:["Gemeinschaftsgefühl zwischen Redner und Publikum","Distanz zum Publikum","Sachliche Neutralität"], a:0, hint:"Wer gehört dazu?", explain:"Das inklusive „Wir“ stellt Redner und Publikum auf eine Seite."},
+        {type:"gap", q:"Jedes Stilmittel wird in der Analyse mit einem ___ (Zitat mit Zeilenangabe) belegt.", a:["Textbeleg","Beleg","Zitat"], hint:"Ohne ihn ist eine Behauptung unbewiesen.", explain:"Textbeleg: z. B. „Wir wollen …“ (Z. 4)."}
+      ],
+      standard:[
+        {type:"sort", q:"Bringe die Schritte einer Stilmittel-Analyse in eine sinnvolle Reihenfolge.", items:["Stilmittel benennen","Textstelle zitieren (mit Zeilenangabe)","Wirkung beschreiben","Funktion für die Aussageabsicht deuten"], hint:"Vom Erkennen zum Deuten.", explain:"Benennen → belegen → Wirkung → Funktion im Gesamtzusammenhang."},
+        {type:"choice", q:"Welcher Satz ist eine gelungene Analyse?", options:["Durch die Anapher „Wir wollen …“ (Z. 4–6) wird die Forderung eindringlich betont und das Publikum auf ein gemeinsames Ziel eingeschworen.","In Z. 4–6 ist eine Anapher.","Der Redner benutzt viele Stilmittel, das wirkt gut."], a:0, hint:"Benennung + Beleg + Wirkung.", explain:"Nur der erste Satz verbindet Fachbegriff, Zitat mit Zeilenangabe und konkrete Wirkung."},
+        {type:"choice", q:"„Wir werden nicht zögern. Wir werden nicht wanken. Wir werden nicht weichen.“ – Stilmittel und Wirkung?", options:["Anapher und Trikolon – Entschlossenheit, Eindringlichkeit","Chiasmus – Betonung eines Gegensatzes","Euphemismus – Beschönigung"], a:0, hint:"Anfang der Sätze, Anzahl der Glieder.", explain:"Dreifache Wiederholung von „Wir werden nicht“ (Anapher, Trikolon, dazu Alliteration „w“) wirkt kämpferisch und entschlossen."},
+        {type:"choice", q:"Ein Redner appelliert vor allem an Gefühle wie Angst, Stolz oder Mitleid. Welches Überzeugungsmittel nach Aristoteles nutzt er?", options:["Pathos","Logos","Ethos"], a:0, hint:"Griechisch páthos = Leidenschaft.", explain:"Pathos: Überzeugung durch Emotionen."},
+        {type:"truefalse", q:"Antithesen („Wir oder sie“) können in Reden dazu dienen, eine klare Entscheidung zwischen zwei Seiten zu konstruieren.", a:true, hint:"Schwarz oder weiß?", explain:"Richtig: Antithesen vereinfachen und polarisieren – das sollte man in der Analyse kritisch benennen."},
+        {type:"gap", q:"Die Lehre von der wirkungsvollen Rede heißt ___.", a:["Rhetorik"], hint:"Griechisch rhḗtōr = Redner.", explain:"Rhetorik: Redekunst bzw. Lehre von der überzeugenden Rede."},
+        {type:"choice", q:"„Frisch, fruchtig, fabelhaft!“ (Werbeslogan) – Welche Stilmittel wirken zusammen?", options:["Alliteration und Trikolon","Chiasmus und Litotes","Metonymie und Ironie"], a:0, hint:"Anlaut und Anzahl der Glieder.", explain:"Drei Adjektive mit gleichem Anlaut: Alliteration + Trikolon (unverbunden) – kurz und einprägsam."}
+      ],
+      profi:[
+        {type:"choice", q:"„Laut aktueller Studie sinkt die Unfallzahl um 30 %, wenn … – also sollten wir …“ Welches Überzeugungsmittel überwiegt?", options:["Logos","Pathos","Ethos"], a:0, hint:"Fakten und Schlussfolgerung.", explain:"Logos: Überzeugung durch Argumente, Daten und logische Schlüsse."},
+        {type:"gap", q:"Beruft sich ein Redner auf seine Glaubwürdigkeit, Erfahrung oder Autorität („Als Ärztin mit 20 Jahren Erfahrung …“), nutzt er das ___.", a:["Ethos"], hint:"Das dritte aristotelische Überzeugungsmittel.", explain:"Ethos: Überzeugung durch den Charakter bzw. die Glaubwürdigkeit des Redners."},
+        {type:"choice", q:"Rütlischwur in Schillers „Wilhelm Tell“: „Wir wollen sein ein einzig Volk von Brüdern … Wir wollen frei sein, wie die Väter waren …“ – Stilmittel und Funktion?", options:["Anapher – stiftet feierlich Gemeinschaft und Entschlossenheit","Epipher – betont das jeweilige Satzende","Litotes – schwächt den Schwur ab"], a:0, hint:"Wo steht „Wir wollen“?", explain:"Die Anapher „Wir wollen“ macht den Schwur feierlich und kollektiv – das „Wir“ verbindet die Schwörenden."},
+        {type:"truefalse", q:"„Eher den Tod, als in der Knechtschaft leben.“ (Schiller, Wilhelm Tell) enthält eine Antithese und eine Ellipse.", a:true, hint:"Tod ↔ leben – und fehlt ein Verb?", explain:"Richtig: Tod und Leben stehen sich gegenüber; im ersten Teil fehlt das Verb (z. B. „wählen“)."},
+        {type:"choice", q:"„Zwei Seelen wohnen, ach! in meiner Brust“ (Goethe, Faust I) – Was drückt das Bild aus?", options:["Metapher für Fausts inneren Zwiespalt","Vergleich mit Vergleichswort","Ironische Selbstverspottung"], a:0, hint:"Zwei Seelen in einem Körper – was heißt das?", explain:"Die Metapher (verstärkt durch die Interjektion „ach!“) zeigt Fausts Zerrissenheit zwischen irdischer Lust und geistigem Streben."},
+        {type:"sort", q:"Bringe einen Analyse-Absatz in eine sinnvolle Reihenfolge.", items:["These zur Wirkungsabsicht formulieren","Stilmittel benennen und zitieren","Wirkung erläutern","Rückbezug auf die Gesamtaussage der Rede"], hint:"Erst die Behauptung, am Ende der Bogen zurück.", explain:"So entsteht ein schlüssiger Absatz: These → Beleg → Erläuterung → Rückbezug."},
+        {type:"choice", q:"Welche Formulierung passt NICHT in eine sachliche Analyse?", options:["„Die Rede ist voll toll und mega überzeugend.“","„Die Anapher unterstreicht die Dringlichkeit der Forderung.“","„Durch die rhetorische Frage wird das Publikum einbezogen.“"], a:0, hint:"Achte auf Sprachebene und Begründung.", explain:"Umgangssprachliche Wertungen ohne Fachbegriff und Begründung gehören nicht in eine Analyse."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Wiederholung & Satzbau", rows:[
+      ["Anapher","Wiederholung am Satz-/Versanfang","„Wir wollen …, wir wollen …“"],
+      ["Epipher","Wiederholung am Satz-/Versende","„… nicht, … nicht.“"],
+      ["Symploke","Anapher + Epipher","„Ich will nicht, ich kann nicht.“"],
+      ["Geminatio","Unmittelbare Wortwiederholung","„Nie, nie, nie!“"],
+      ["Parallelismus","Gleicher Satzbau (AB | AB)","„Heiß ist die Liebe, kalt ist der Schnee.“"],
+      ["Chiasmus","Überkreuzstellung (AB | BA)","„Die Kunst ist lang, und kurz ist unser Leben.“"],
+      ["Klimax / Antiklimax","Steigerung / Abstufung","„Er flüsterte, sprach, rief, schrie.“"],
+      ["Trikolon","Dreigliedrige Reihung","„Ich kam, ich sah, ich siegte.“"],
+      ["Asyndeton","Reihung ohne Konjunktionen","„Alles rennet, rettet, flüchtet.“"],
+      ["Polysyndeton","Reihung mit vielen Konjunktionen","„und … und … und …“"],
+      ["Ellipse","Auslassung von Satzteilen","„Je früher, desto besser.“"],
+      ["Inversion","Umstellung der Wortfolge","„Groß war die Freude.“"],
+      ["Parenthese","Einschub","„Er war – das wusste jeder – unschuldig.“"],
+      ["Alliteration","Gleicher Anlaut","„Milch macht müde Männer munter.“"]
+    ]},
+    {title:"Bildlichkeit", rows:[
+      ["Vergleich","Verknüpfung mit „wie“/„als“","„stark wie ein Löwe“"],
+      ["Metapher","Bildhafte Übertragung ohne Vergleichswort","„Herz aus Stein“"],
+      ["Personifikation","Nicht-Menschliches wird vermenschlicht","„Der Wind flüstert.“"],
+      ["Symbol","Konkretes Zeichen mit tieferer Bedeutung","Taube → Frieden"],
+      ["Allegorie","Abstraktes als ausgeführtes Bild/Figur","Justitia → Gerechtigkeit"],
+      ["Metonymie","Ersatz durch sachlich nahen Begriff","„Ich lese Goethe.“"],
+      ["Synekdoche","Teil fürs Ganze (pars pro toto)","„ein Dach über dem Kopf“"],
+      ["Synästhesie","Vermischung der Sinne","„schreiende Farben“"],
+      ["Hyperbel","Übertreibung","„tausendmal gesagt“"],
+      ["Katachrese","Bildbruch","„Der Zahn der Zeit trocknet Tränen.“"]
+    ]},
+    {title:"Gegensatz, Ironie & Anrede", rows:[
+      ["Antithese","Gegenüberstellung","„Krieg und Frieden“"],
+      ["Oxymoron","Widersprüchliche Wortverbindung","„bittersüß“, „beredtes Schweigen“"],
+      ["Paradoxon","Scheinbar widersinnige Aussage","„Ich weiß, dass ich nichts weiß.“"],
+      ["Ironie","Gemeint ist (oft) das Gegenteil","„Das hast du ja toll gemacht.“"],
+      ["Rhetorische Frage","Scheinfrage, Antwort steht fest","„Wer soll das bezahlen?“"],
+      ["Apostrophe","Feierliche Anrede an Abwesende/Dinge","„O Mond, du stiller Freund …“"],
+      ["Correctio","Selbstkorrektur, meist steigernd","„klug – nein, genial“"],
+      ["Euphemismus","Beschönigung","„von uns gegangen“"],
+      ["Litotes","Verneinung des Gegenteils","„nicht schlecht“"],
+      ["Pleonasmus","Überflüssiger Zusatz","„weißer Schimmel“"],
+      ["Tautologie","Wiederholung gleicher Bedeutung","„Sicher ist sicher.“"],
+      ["Neologismus","Wortneuschöpfung","„Wutbürger“"]
+    ]},
+    {title:"Analysieren & Überzeugen", rows:[
+      ["Analyse-Dreischritt","Benennen → Belegen → Deuten","Fachbegriff + Zitat (Z.) + Wirkung/Funktion"],
+      ["Ethos","Glaubwürdigkeit des Redners","„Als Ärztin weiß ich …“"],
+      ["Pathos","Appell an Gefühle","Angst, Stolz, Mitleid"],
+      ["Logos","Argumente, Fakten, Logik","Statistik → Schlussfolgerung"],
+      ["Inklusives „Wir“","Redner und Publikum auf einer Seite","„Wir schaffen das gemeinsam.“"]
+    ]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Lies das Beispiel noch einmal genau.","Kein Problem – genau dafür übst du hier.","Nicht ganz. Ein Blick in den Spickzettel hilft!","Noch nicht – achte auf Satzbau, Bild oder Gegensatz."],
+  rightMsgs: ["Richtig! 🎉","Stilsicher! ✒️","Genau so! ✅","Ausgezeichnet analysiert! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Zuhörer:in","Leser:in","Stilsucher:in","Analytiker:in","Redenschreiber:in","Rhetorik-Profi","Meister:in der Rede"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#9f1239","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
